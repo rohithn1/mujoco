@@ -34,7 +34,7 @@
 #include <utility>
 #include <vector>
 
-#include "lodepng.h"
+// #include "lodepng.h"
 #include "cc/array_safety.h"
 #include "engine/engine_passive.h"
 #include "engine/engine_support.h"
@@ -50,6 +50,7 @@ namespace {
 namespace mju = ::mujoco::util;
 using mujoco::user::FilePath;
 
+#if !defined(__EMSCRIPTEN__)
 class PNGImage {
  public:
   static PNGImage Load(const mjCBase* obj, mjResource* resource,
@@ -143,6 +144,7 @@ PNGImage PNGImage::Load(const mjCBase* obj, mjResource* resource,
 
   return image;
 }
+#endif  // !defined(__EMSCRIPTEN__)
 
 // associate all child list elements with a frame and copy them to parent list, clear child list
 template <typename T>
@@ -4161,18 +4163,7 @@ void mjCHField::LoadCustom(mjResource* resource) {
 
 // load elevation data from PNG format
 void mjCHField::LoadPNG(mjResource* resource) {
-  PNGImage image = PNGImage::Load(this, resource, LCT_GREY);
-
-  ncol = image.Width();
-  nrow = image.Height();
-
-  // copy image data over with rows reversed
-  data.reserve(nrow * ncol);
-  for (int r = 0; r < nrow; r++) {
-    for (int c = 0; c < ncol; c++) {
-      data.push_back((float) image[c + (nrow - 1 - r)*ncol]);
-    }
-  }
+  return;
 }
 
 
@@ -4627,22 +4618,7 @@ void mjCTexture::BuiltinCube(void) {
 void mjCTexture::LoadPNG(mjResource* resource,
                          std::vector<unsigned char>& image,
                          unsigned int& w, unsigned int& h, bool& is_srgb) {
-  LodePNGColorType color_type;
-  if (nchannel == 4) {
-    color_type = LCT_RGBA;
-  } else if (nchannel == 3) {
-    color_type = LCT_RGB;
-  } else if (nchannel == 1) {
-    color_type = LCT_GREY;
-  } else {
-    throw mjCError(this, "Unsupported number of channels: %s",
-                   std::to_string(nchannel).c_str());
-  }
-  PNGImage png_image = PNGImage::Load(this, resource, color_type);
-  w = png_image.Width();
-  h = png_image.Height();
-  is_srgb = png_image.IsSRGB();
-  image = png_image.MoveData();
+  return;
 }
 
 // load KTX file

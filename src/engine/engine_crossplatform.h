@@ -58,6 +58,16 @@
   #define mjUNLIKELY(x) (x)
 #endif
 
+// Emscripten-specific quicksort functionality
+#ifdef __EMSCRIPTEN__
+  // Emscripten doesn't provide qsort_r; use plain qsort without user context
+  #define mjQUICKSORT(base, nmemb, size, compar, arg) qsort(base, nmemb, size, compar)
+#elif defined(__APPLE__)
+  #define mjQUICKSORT(base, nmemb, size, compar, arg) qsort_r(base, nmemb, size, arg, compar)
+#else
+  #define mjQUICKSORT(base, nmemb, size, compar, arg) qsort_r(base, nmemb, size, compar, arg)
+#endif
+
 #ifdef __cplusplus
 extern "C" {
 #endif

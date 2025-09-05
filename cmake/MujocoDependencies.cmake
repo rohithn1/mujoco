@@ -14,6 +14,11 @@
 
 # Build configuration for third party libraries used in MuJoCo.
 
+# Add system library paths for Emscripten builds
+if(CMAKE_CROSSCOMPILING_EMULATOR MATCHES "node")
+  list(APPEND CMAKE_PREFIX_PATH "/usr/local")
+endif()
+
 set(MUJOCO_DEP_VERSION_lodepng
     17d08dd26cac4d63f43af217ebd70318bfb8189c
     CACHE STRING "Version of `lodepng` to be fetched."
@@ -200,6 +205,7 @@ endif()
 
 set(ENABLE_DOUBLE_PRECISION ON)
 set(CCD_HIDE_ALL_SYMBOLS ON)
+
 findorfetch(
   USE_SYSTEM_PACKAGE
   OFF
@@ -215,6 +221,8 @@ findorfetch(
   ccd
   EXCLUDE_FROM_ALL
 )
+
+# CCD is now handled above with Emscripten-specific patching
 target_compile_options(ccd PRIVATE ${MUJOCO_MACOS_COMPILE_OPTIONS})
 target_link_options(ccd PRIVATE ${MUJOCO_MACOS_LINK_OPTIONS})
 
