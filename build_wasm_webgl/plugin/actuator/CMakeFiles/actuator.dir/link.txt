@@ -1,0 +1,2 @@
+"/home/rohith/c/emsdk/upstream/emscripten/emar" cr ../../lib/libactuator.a CMakeFiles/actuator.dir/pid.cc.o CMakeFiles/actuator.dir/register.cc.o
+"/home/rohith/c/emsdk/upstream/emscripten/emranlib" ../../lib/libactuator.a

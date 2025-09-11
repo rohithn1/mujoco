@@ -1,0 +1,27 @@
+CMakeFiles/mujoco.dir/src/render/glad/glad.c.o: \
+  /home/rohith/c/mujoco/src/render/glad/glad.c \
+  /usr/share/emscripten/cache/sysroot/include/stdio.h \
+  /usr/share/emscripten/cache/sysroot/include/wasi/api.h \
+  /usr/lib/llvm-15/lib/clang/15.0.7/include/stddef.h \
+  /usr/lib/llvm-15/lib/clang/15.0.7/include/__stddef_max_align_t.h \
+  /usr/lib/llvm-15/lib/clang/15.0.7/include/stdint.h \
+  /usr/share/emscripten/cache/sysroot/include/stdint.h \
+  /usr/share/emscripten/cache/sysroot/include/bits/alltypes.h \
+  /usr/share/emscripten/cache/sysroot/include/bits/stdint.h \
+  /usr/share/emscripten/cache/sysroot/include/features.h \
+  /usr/share/emscripten/cache/sysroot/include/compat/stdlib.h \
+  /usr/share/emscripten/cache/sysroot/include/stdlib.h \
+  /usr/share/emscripten/cache/sysroot/include/alloca.h \
+  /usr/share/emscripten/cache/sysroot/include/compat/string.h \
+  /usr/share/emscripten/cache/sysroot/include/string.h \
+  /usr/share/emscripten/cache/sysroot/include/strings.h \
+  /home/rohith/c/mujoco/src/engine/engine_util_errmem.h \
+  /usr/share/emscripten/cache/sysroot/include/compat/stdarg.h \
+  /usr/lib/llvm-15/lib/clang/15.0.7/include/stdarg.h \
+  /home/rohith/c/mujoco/include/mujoco/mjexport.h \
+  /home/rohith/c/mujoco/include/mujoco/mjmacro.h \
+  /home/rohith/c/mujoco/src/render/glad/glad.h \
+  /usr/share/emscripten/cache/sysroot/include/dlfcn.h \
+  /usr/share/emscripten/cache/sysroot/include/link.h \
+  /usr/share/emscripten/cache/sysroot/include/elf.h \
+  /usr/share/emscripten/cache/sysroot/include/bits/link.h

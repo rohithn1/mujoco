@@ -1,0 +1,1 @@
+/home/rohith/c/emsdk/upstream/emscripten/emcc -O3 -DNDEBUG -flto=thin  -lm @CMakeFiles/testqset.dir/objects1.rsp -o ../../bin/testqset.js @CMakeFiles/testqset.dir/linkLibs.rsp

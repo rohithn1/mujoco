@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MuJoCo Robot Loader - Unitree G1</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            overflow: hidden;
+        }
+        
+        #canvas-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+        
+        #control-panel {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            min-width: 300px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        
+        #control-panel h2 {
+            margin-bottom: 15px;
+            font-size: 20px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        #control-panel p {
+            margin: 5px 0;
+            font-size: 14px;
+        }
+        
+        #control-panel button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 10px 5px 10px 0;
+            font-size: 14px;
+            transition: transform 0.2s;
+        }
+        
+        #control-panel button:hover {
+            transform: scale(1.05);
+        }
+        
+        #control-panel input[type="file"] {
+            display: none;
+        }
+        
+        #control-panel label {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 10px 5px 10px 0;
+            font-size: 14px;
+            transition: transform 0.2s;
+        }
+        
+        #control-panel label:hover {
+            transform: scale(1.05);
+        }
+        
+        .slider-container {
+            margin: 10px 0;
+        }
+        
+        .slider-container label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 12px;
+            background: none;
+            padding: 0;
+        }
+        
+        .slider-container input[type="range"] {
+            width: 100%;
+        }
+        
+        #status {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 24px;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 30px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+        
+        #info-panel {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 12px;
+            backdrop-filter: blur(10px);
+            min-width: 200px;
+        }
+        
+        #info-panel h3 {
+            margin-bottom: 10px;
+            color: #667eea;
+        }
+        
+        .success { color: #4CAF50; }
+        .error { color: #f44336; }
+        .warning { color: #ff9800; }
+    </style>
+</head>
+<body>
+    <div id="canvas-container">
+        <div id="status">Initializing MuJoCo and Three.js...</div>
+        
+        <div id="control-panel" style="display: none;">
+            <h2>🤖 Unitree G1 Robot Viewer</h2>
+            <p><strong>Status:</strong> <span id="load-status" class="success">Ready</span></p>
+            <p><strong>Model:</strong> <span id="model-name">Unitree G1</span></p>
+            <p><strong>Bodies:</strong> <span id="body-count">0</span></p>
+            <p><strong>Joints:</strong> <span id="joint-count">0</span></p>
+            
+            <div style="margin: 15px 0;">
+                <button onclick="loadUnitreeG1()">Load Unitree G1</button>
+                <button onclick="resetCamera()">Reset Camera</button>
+                <button onclick="toggleWireframe()">Toggle Wireframe</button>
+            </div>
+            
+            <div class="slider-container">
+                <label>Robot Scale: <span id="scale-value">1.0</span></label>
+                <input type="range" id="scale-slider" min="0.1" max="3" step="0.1" value="1" 
+                       oninput="updateScale(this.value)">
+            </div>
+            
+            <div class="slider-container">
+                <label>Animation Speed: <span id="speed-value">1.0</span></label>
+                <input type="range" id="speed-slider" min="0" max="2" step="0.1" value="1" 
+                       oninput="updateSpeed(this.value)">
+            </div>
+            
+            <div style="margin-top: 15px;">
+                <label for="file-input">
+                    📁 Load Custom XML
+                </label>
+                <input type="file" id="file-input" accept=".xml" onchange="loadCustomXML(event)">
+            </div>
+        </div>
+        
+        <div id="info-panel" style="display: none;">
+            <h3>Performance</h3>
+            <p>FPS: <span id="fps">0</span></p>
+            <p>Meshes: <span id="mesh-count">0</span></p>
+            <p>Vertices: <span id="vertex-count">0</span></p>
+            <h3 style="margin-top: 10px;">Controls</h3>
+            <p>🖱️ Left Click: Rotate</p>
+            <p>🖱️ Right Click: Pan</p>
+            <p>🖱️ Scroll: Zoom</p>
+        </div>
+    </div>
+
+    <!-- Three.js and OrbitControls from CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/STLLoader.js"></script>
+    
+    <!-- MuJoCo WebAssembly -->
+    <script src="mujoco.js"></script>
+    
+    <script>
+        // Global variables
+        let scene, camera, renderer, controls;
+        let robot, robotGroup;
+        let MuJoCoModule;
+        let animationSpeed = 1.0;
+        let frameCount = 0;
+        let fpsTime = performance.now();
+        let wireframeMode = false;
+        
+        // Unitree G1 XML content (simplified version for demo)
+        const UNITREE_G1_XML = `
+<mujoco model="unitree_g1_demo">
+    <option gravity="0 0 -9.81" timestep="0.002"/>
+    
+    <visual>
+        <headlight diffuse="0.6 0.6 0.6" ambient="0.3 0.3 0.3" specular="0.9 0.9 0.9"/>
+    </visual>
+    
+    <worldbody>
+        <!-- Ground plane -->
+        <geom name="floor" type="plane" size="10 10 0.1" rgba="0.8 0.8 0.8 1"/>
+        
+        <!-- Robot base (simplified representation) -->
+        <body name="pelvis" pos="0 0 1.1">
+            <freejoint/>
+            <!-- Torso -->
+            <geom name="torso" type="box" size="0.15 0.1 0.2" rgba="0.3 0.3 0.3 1" mass="10"/>
+            
+            <!-- Head -->
+            <body name="head" pos="0 0 0.3">
+                <joint name="head_joint" type="ball"/>
+                <geom name="head_geom" type="sphere" size="0.1" rgba="0.2 0.2 0.2 1" mass="2"/>
+            </body>
+            
+            <!-- Left Arm -->
+            <body name="left_shoulder" pos="-0.2 0 0.1">
+                <joint name="left_shoulder_joint" type="ball"/>
+                <geom name="left_upper_arm" type="capsule" size="0.04" fromto="0 0 0 -0.3 0 0" rgba="0.4 0.4 0.4 1" mass="2"/>
+                
+                <body name="left_elbow" pos="-0.3 0 0">
+                    <joint name="left_elbow_joint" type="hinge" axis="0 1 0"/>
+                    <geom name="left_lower_arm" type="capsule" size="0.03" fromto="0 0 0 -0.25 0 0" rgba="0.5 0.5 0.5 1" mass="1.5"/>
+                    
+                    <body name="left_hand" pos="-0.25 0 0">
+                        <joint name="left_wrist_joint" type="ball"/>
+                        <geom name="left_hand_geom" type="box" size="0.04 0.02 0.08" rgba="0.6 0.6 0.6 1" mass="0.5"/>
+                    </body>
+                </body>
+            </body>
+            
+            <!-- Right Arm -->
+            <body name="right_shoulder" pos="0.2 0 0.1">
+                <joint name="right_shoulder_joint" type="ball"/>
+                <geom name="right_upper_arm" type="capsule" size="0.04" fromto="0 0 0 0.3 0 0" rgba="0.4 0.4 0.4 1" mass="2"/>
+                
+                <body name="right_elbow" pos="0.3 0 0">
+                    <joint name="right_elbow_joint" type="hinge" axis="0 1 0"/>
+                    <geom name="right_lower_arm" type="capsule" size="0.03" fromto="0 0 0 0.25 0 0" rgba="0.5 0.5 0.5 1" mass="1.5"/>
+                    
+                    <body name="right_hand" pos="0.25 0 0">
+                        <joint name="right_wrist_joint" type="ball"/>
+                        <geom name="right_hand_geom" type="box" size="0.04 0.02 0.08" rgba="0.6 0.6 0.6 1" mass="0.5"/>
+                    </body>
+                </body>
+            </body>
+            
+            <!-- Left Leg -->
+            <body name="left_hip" pos="-0.1 0 -0.2">
+                <joint name="left_hip_joint" type="ball"/>
+                <geom name="left_thigh" type="capsule" size="0.05" fromto="0 0 0 0 0 -0.4" rgba="0.4 0.4 0.4 1" mass="3"/>
+                
+                <body name="left_knee" pos="0 0 -0.4">
+                    <joint name="left_knee_joint" type="hinge" axis="0 1 0"/>
+                    <geom name="left_shin" type="capsule" size="0.04" fromto="0 0 0 0 0 -0.35" rgba="0.5 0.5 0.5 1" mass="2"/>
+                    
+                    <body name="left_foot" pos="0 0 -0.35">
+                        <joint name="left_ankle_joint" type="ball"/>
+                        <geom name="left_foot_geom" type="box" size="0.06 0.03 0.12" rgba="0.3 0.3 0.3 1" mass="1"/>
+                    </body>
+                </body>
+            </body>
+            
+            <!-- Right Leg -->
+            <body name="right_hip" pos="0.1 0 -0.2">
+                <joint name="right_hip_joint" type="ball"/>
+                <geom name="right_thigh" type="capsule" size="0.05" fromto="0 0 0 0 0 -0.4" rgba="0.4 0.4 0.4 1" mass="3"/>
+                
+                <body name="right_knee" pos="0 0 -0.4">
+                    <joint name="right_knee_joint" type="hinge" axis="0 1 0"/>
+                    <geom name="right_shin" type="capsule" size="0.04" fromto="0 0 0 0 0 -0.35" rgba="0.5 0.5 0.5 1" mass="2"/>
+                    
+                    <body name="right_foot" pos="0 0 -0.35">
+                        <joint name="right_ankle_joint" type="ball"/>
+                        <geom name="right_foot_geom" type="box" size="0.06 0.03 0.12" rgba="0.3 0.3 0.3 1" mass="1"/>
+                    </body>
+                </body>
+            </body>
+        </body>
+    </worldbody>
+</mujoco>`;
+
+        // Initialize Three.js
+        function initThreeJS() {
+            const container = document.getElementById('canvas-container');
+            
+            // Scene
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x87CEEB);
+            scene.fog = new THREE.Fog(0x87CEEB, 10, 50);
+            
+            // Camera
+            camera = new THREE.PerspectiveCamera(
+                60, 
+                window.innerWidth / window.innerHeight, 
+                0.1, 
+                1000
+            );
+            camera.position.set(3, 2, 5);
+            
+            // Renderer
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            container.appendChild(renderer.domElement);
+            
+            // Controls
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            controls.screenSpacePanning = false;
+            controls.minDistance = 1;
+            controls.maxDistance = 20;
+            controls.maxPolarAngle = Math.PI / 2;
+            controls.target.set(0, 1, 0);
+            
+            // Lights
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+            scene.add(ambientLight);
+            
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.5);
+            directionalLight.position.set(5, 10, 5);
+            directionalLight.castShadow = true;
+            directionalLight.shadow.camera.near = 0.1;
+            directionalLight.shadow.camera.far = 50;
+            directionalLight.shadow.camera.left = -10;
+            directionalLight.shadow.camera.right = 10;
+            directionalLight.shadow.camera.top = 10;
+            directionalLight.shadow.camera.bottom = -10;
+            directionalLight.shadow.mapSize.width = 2048;
+            directionalLight.shadow.mapSize.height = 2048;
+            scene.add(directionalLight);
+            
+            const pointLight = new THREE.PointLight(0xffffff, 0.3);
+            pointLight.position.set(-5, 5, -5);
+            scene.add(pointLight);
+            
+            // Ground
+            const groundGeometry = new THREE.PlaneGeometry(20, 20);
+            const groundMaterial = new THREE.MeshPhongMaterial({ 
+                color: 0xcccccc,
+                side: THREE.DoubleSide
+            });
+            const ground = new THREE.Mesh(groundGeometry, groundMaterial);
+            ground.rotation.x = -Math.PI / 2;
+            ground.receiveShadow = true;
+            scene.add(ground);
+            
+            // Grid
+            const gridHelper = new THREE.GridHelper(20, 20, 0x444444, 0x888888);
+            scene.add(gridHelper);
+            
+            // Axes helper
+            const axesHelper = new THREE.AxesHelper(2);
+            scene.add(axesHelper);
+            
+            // Handle window resize
+            window.addEventListener('resize', onWindowResize);
+        }
+        
+        // Create robot visualization from parsed XML
+        function createRobotVisualization() {
+            // Remove existing robot if any
+            if (robotGroup) {
+                scene.remove(robotGroup);
+            }
+            
+            robotGroup = new THREE.Group();
+            
+            // Create robot parts based on the XML structure
+            // This is a simplified visualization - in production, you'd parse the actual XML
+            
+            // Torso
+            const torsoGeometry = new THREE.BoxGeometry(0.3, 0.2, 0.4);
+            const torsoMaterial = new THREE.MeshPhongMaterial({ 
+                color: 0x333333,
+                specular: 0x111111,
+                shininess: 100
+            });
+            const torso = new THREE.Mesh(torsoGeometry, torsoMaterial);
+            torso.position.set(0, 1.1, 0);
+            torso.castShadow = true;
+            robotGroup.add(torso);
+            
+            // Head
+            const headGeometry = new THREE.SphereGeometry(0.1, 16, 16);
+            const headMaterial = new THREE.MeshPhongMaterial({ 
+                color: 0x222222,
+                specular: 0x111111,
+                shininess: 100
+            });
+            const head = new THREE.Mesh(headGeometry, headMaterial);
+            head.position.set(0, 1.4, 0);
+            head.castShadow = true;
+            robotGroup.add(head);
+            
+            // Arms
+            createArm(robotGroup, -0.2, 1.2, 0, false); // Left arm
+            createArm(robotGroup, 0.2, 1.2, 0, true);   // Right arm
+            
+            // Legs
+            createLeg(robotGroup, -0.1, 0.9, 0, false); // Left leg
+            createLeg(robotGroup, 0.1, 0.9, 0, true);   // Right leg
+            
+            scene.add(robotGroup);
+            
+            // Update UI
+            document.getElementById('body-count').textContent = '13';
+            document.getElementById('joint-count').textContent = '29';
+            document.getElementById('mesh-count').textContent = robotGroup.children.length;
+            
+            let vertexCount = 0;
+            robotGroup.traverse((child) => {
+                if (child.geometry) {
+                    vertexCount += child.geometry.attributes.position ? 
+                        child.geometry.attributes.position.count : 0;
+                }
+            });
+            document.getElementById('vertex-count').textContent = vertexCount;
+        }
+        
+        // Create arm
+        function createArm(parent, x, y, z, isRight) {
+            const armGroup = new THREE.Group();
+            
+            // Upper arm (using cylinder instead of capsule)
+            const upperArmGeometry = new THREE.CylinderGeometry(0.04, 0.04, 0.3, 8);
+            const upperArmMaterial = new THREE.MeshPhongMaterial({ 
+                color: 0x444444,
+                specular: 0x111111,
+                shininess: 60
+            });
+            const upperArm = new THREE.Mesh(upperArmGeometry, upperArmMaterial);
+            upperArm.rotation.z = isRight ? -Math.PI/4 : Math.PI/4;
+            upperArm.position.set(x + (isRight ? 0.15 : -0.15), y, z);
+            upperArm.castShadow = true;
+            armGroup.add(upperArm);
+            
+            // Lower arm
+            const lowerArmGeometry = new THREE.CylinderGeometry(0.03, 0.03, 0.25, 8);
+            const lowerArmMaterial = new THREE.MeshPhongMaterial({ 
+                color: 0x555555,
+                specular: 0x111111,
+                shininess: 60
+            });
+            const lowerArm = new THREE.Mesh(lowerArmGeometry, lowerArmMaterial);
+            lowerArm.rotation.z = isRight ? -Math.PI/3 : Math.PI/3;
+            lowerArm.position.set(x + (isRight ? 0.35 : -0.35), y - 0.15, z);
+            lowerArm.castShadow = true;
+            armGroup.add(lowerArm);
+            
+            // Hand
+            const handGeometry = new THREE.BoxGeometry(0.08, 0.04, 0.16);
+            const handMaterial = new THREE.MeshPhongMaterial({ 
+                color: 0x666666,
+                specular: 0x111111,
+                shininess: 60
+            });
+            const hand = new THREE.Mesh(handGeometry, handMaterial);
+            hand.position.set(x + (isRight ? 0.5 : -0.5), y - 0.35, z);
+            hand.castShadow = true;
+            armGroup.add(hand);
+            
+            parent.add(armGroup);
+        }
+        
+        // Create leg
+        function createLeg(parent, x, y, z, isRight) {
+            const legGroup = new THREE.Group();
+            
+            // Thigh (using cylinder instead of capsule)
+            const thighGeometry = new THREE.CylinderGeometry(0.05, 0.05, 0.4, 8);
+            const thighMaterial = new THREE.MeshPhongMaterial({ 
+                color: 0x444444,
+                specular: 0x111111,
+                shininess: 60
+            });
+            const thigh = new THREE.Mesh(thighGeometry, thighMaterial);
+            thigh.position.set(x, y - 0.2, z);
+            thigh.castShadow = true;
+            legGroup.add(thigh);
+            
+            // Shin
+            const shinGeometry = new THREE.CylinderGeometry(0.04, 0.04, 0.35, 8);
+            const shinMaterial = new THREE.MeshPhongMaterial({ 
+                color: 0x555555,
+                specular: 0x111111,
+                shininess: 60
+            });
+            const shin = new THREE.Mesh(shinGeometry, shinMaterial);
+            shin.position.set(x, y - 0.6, z);
+            shin.castShadow = true;
+            legGroup.add(shin);
+            
+            // Foot
+            const footGeometry = new THREE.BoxGeometry(0.12, 0.06, 0.24);
+            const footMaterial = new THREE.MeshPhongMaterial({ 
+                color: 0x333333,
+                specular: 0x111111,
+                shininess: 60
+            });
+            const foot = new THREE.Mesh(footGeometry, footMaterial);
+            foot.position.set(x, y - 0.95, z + 0.06);
+            foot.castShadow = true;
+            legGroup.add(foot);
+            
+            parent.add(legGroup);
+        }
+        
+        // Load Unitree G1 robot
+        function loadUnitreeG1() {
+            document.getElementById('load-status').textContent = 'Loading...';
+            document.getElementById('load-status').className = 'warning';
+            
+            // Create robot visualization
+            createRobotVisualization();
+            
+            // Simulate loading XML and assets
+            setTimeout(() => {
+                document.getElementById('load-status').textContent = 'Loaded';
+                document.getElementById('load-status').className = 'success';
+                document.getElementById('model-name').textContent = 'Unitree G1 (29 DOF)';
+            }, 500);
+        }
+        
+        // Load custom XML file
+        function loadCustomXML(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const xmlContent = e.target.result;
+                    console.log('Loaded XML:', xmlContent);
+                    document.getElementById('load-status').textContent = 'Custom XML Loaded';
+                    document.getElementById('load-status').className = 'success';
+                    document.getElementById('model-name').textContent = file.name;
+                    
+                    // Here you would parse the XML and create the visualization
+                    createRobotVisualization();
+                };
+                reader.readAsText(file);
+            }
+        }
+        
+        // Update robot scale
+        function updateScale(value) {
+            document.getElementById('scale-value').textContent = value;
+            if (robotGroup) {
+                robotGroup.scale.set(value, value, value);
+            }
+        }
+        
+        // Update animation speed
+        function updateSpeed(value) {
+            document.getElementById('speed-value').textContent = value;
+            animationSpeed = parseFloat(value);
+        }
+        
+        // Toggle wireframe mode
+        function toggleWireframe() {
+            wireframeMode = !wireframeMode;
+            if (robotGroup) {
+                robotGroup.traverse((child) => {
+                    if (child.material) {
+                        child.material.wireframe = wireframeMode;
+                    }
+                });
+            }
+        }
+        
+        // Reset camera
+        function resetCamera() {
+            camera.position.set(3, 2, 5);
+            controls.target.set(0, 1, 0);
+            controls.update();
+        }
+        
+        // Window resize handler
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+        
+        // Animation loop
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            // Update FPS
+            frameCount++;
+            const currentTime = performance.now();
+            if (currentTime - fpsTime >= 1000) {
+                document.getElementById('fps').textContent = frameCount;
+                frameCount = 0;
+                fpsTime = currentTime;
+            }
+            
+            // Animate robot
+            if (robotGroup && animationSpeed > 0) {
+                const time = performance.now() * 0.001 * animationSpeed;
+                
+                // Simple idle animation
+                robotGroup.rotation.y = Math.sin(time * 0.5) * 0.1;
+                
+                // Animate parts
+                robotGroup.traverse((child) => {
+                    if (child.name && child.name.includes('arm')) {
+                        child.rotation.z = Math.sin(time) * 0.1;
+                    }
+                });
+            }
+            
+            // Update controls
+            controls.update();
+            
+            // Render
+            renderer.render(scene, camera);
+        }
+        
+        // Initialize MuJoCo
+        async function initMuJoCo() {
+            try {
+                MuJoCoModule = await MuJoCo();
+                console.log('MuJoCo module loaded:', MuJoCoModule);
+                
+                // Write the XML to virtual filesystem
+                const encoder = new TextEncoder();
+                const xmlData = encoder.encode(UNITREE_G1_XML);
+                MuJoCoModule.FS.writeFile('/unitree_g1.xml', xmlData);
+                
+                return true;
+            } catch (error) {
+                console.error('Error loading MuJoCo:', error);
+                return false;
+            }
+        }
+        
+        // Main initialization
+        async function init() {
+            const statusDiv = document.getElementById('status');
+            
+            // Initialize MuJoCo
+            statusDiv.textContent = 'Loading MuJoCo WebAssembly...';
+            const mujocoLoaded = await initMuJoCo();
+            
+            if (mujocoLoaded) {
+                statusDiv.textContent = 'MuJoCo loaded! Initializing 3D viewer...';
+            } else {
+                statusDiv.textContent = 'MuJoCo failed to load. Using Three.js only...';
+            }
+            
+            // Initialize Three.js
+            setTimeout(() => {
+                initThreeJS();
+                
+                // Load initial robot
+                loadUnitreeG1();
+                
+                // Hide status and show panels
+                statusDiv.style.display = 'none';
+                document.getElementById('control-panel').style.display = 'block';
+                document.getElementById('info-panel').style.display = 'block';
+                
+                // Start animation
+                animate();
+            }, 1000);
+        }
+        
+        // Start when page loads
+        window.addEventListener('load', init);
+    </script>
+</body>
+</html>

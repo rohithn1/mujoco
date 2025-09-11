@@ -1,0 +1,19 @@
+Determining size of off_t passed with the following output:
+Change Dir: '/home/rohith/c/mujoco/build_wasm_webgl/CMakeFiles/CMakeTmp'
+
+Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_c1e21/fast
+gmake: Warning: File 'Makefile' has modification time 0.25 s in the future
+/usr/bin/gmake  -f CMakeFiles/cmTC_c1e21.dir/build.make CMakeFiles/cmTC_c1e21.dir/build
+gmake[1]: Entering directory '/mnt/c/Users/Rohith/mujoco/build_wasm_webgl/CMakeFiles/CMakeTmp'
+gmake[1]: Warning: File 'CMakeFiles/cmTC_c1e21.dir/flags.make' has modification time 0.23 s in the future
+Building C object CMakeFiles/cmTC_c1e21.dir/SIZEOF_OFF_T.c.o
+/home/rohith/c/emsdk/upstream/emscripten/emcc -D_FILE_OFFSET_BITS=64 -D_LARGEFILE_SOURCE -D_LARGE_FILES -D__STDC_CONSTANT_MACROS -D__STDC_FORMAT_MACROS -D__STDC_LIMIT_MACROS  -std=c11 -fPIE -MD -MT CMakeFiles/cmTC_c1e21.dir/SIZEOF_OFF_T.c.o -MF CMakeFiles/cmTC_c1e21.dir/SIZEOF_OFF_T.c.o.d -o CMakeFiles/cmTC_c1e21.dir/SIZEOF_OFF_T.c.o -c /home/rohith/c/mujoco/build_wasm_webgl/CMakeFiles/CheckTypeSize/SIZEOF_OFF_T.c
+Linking C executable cmTC_c1e21.js
+/usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_c1e21.dir/link.txt --verbose=1
+/home/rohith/c/emsdk/upstream/emscripten/emcc  -lm  @CMakeFiles/cmTC_c1e21.dir/objects1.rsp -o cmTC_c1e21.js @CMakeFiles/cmTC_c1e21.dir/linkLibs.rsp
+gmake[1]: warning:  Clock skew detected.  Your build may be incomplete.
+gmake[1]: Leaving directory '/mnt/c/Users/Rohith/mujoco/build_wasm_webgl/CMakeFiles/CMakeTmp'
+gmake: warning:  Clock skew detected.  Your build may be incomplete.
+
+
+

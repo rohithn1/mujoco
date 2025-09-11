@@ -1,0 +1,1 @@
+/usr/bin/emcc -O3 -DNDEBUG -flto=thin  -lm @CMakeFiles/rbox.dir/objects1.rsp -o ../../bin/rbox.js @CMakeFiles/rbox.dir/linkLibs.rsp

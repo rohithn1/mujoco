@@ -1,0 +1,2 @@
+"emar" cr ../../lib/libsensor.a CMakeFiles/sensor.dir/register.cc.o CMakeFiles/sensor.dir/touch_grid.cc.o
+"emranlib" ../../lib/libsensor.a

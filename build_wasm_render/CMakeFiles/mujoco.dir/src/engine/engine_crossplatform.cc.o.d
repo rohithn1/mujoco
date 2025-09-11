@@ -1,0 +1,19 @@
+CMakeFiles/mujoco.dir/src/engine/engine_crossplatform.cc.o: \
+  /home/rohith/c/mujoco/src/engine/engine_crossplatform.cc \
+  /home/rohith/c/mujoco/src/engine/engine_crossplatform.h \
+  /usr/share/emscripten/cache/sysroot/include/c++/v1/cstddef \
+  /usr/share/emscripten/cache/sysroot/include/c++/v1/__config \
+  /usr/share/emscripten/cache/sysroot/include/c++/v1/__config_site \
+  /usr/share/emscripten/cache/sysroot/include/pthread.h \
+  /usr/share/emscripten/cache/sysroot/include/c++/v1/version \
+  /usr/lib/llvm-15/lib/clang/15.0.7/include/stddef.h \
+  /usr/lib/llvm-15/lib/clang/15.0.7/include/__stddef_max_align_t.h \
+  /usr/share/emscripten/cache/sysroot/include/c++/v1/__nullptr \
+  /usr/share/emscripten/cache/sysroot/include/c++/v1/cstdlib \
+  /usr/share/emscripten/cache/sysroot/include/compat/stdlib.h \
+  /usr/share/emscripten/cache/sysroot/include/c++/v1/stdlib.h \
+  /usr/share/emscripten/cache/sysroot/include/stdlib.h \
+  /usr/share/emscripten/cache/sysroot/include/features.h \
+  /usr/share/emscripten/cache/sysroot/include/bits/alltypes.h \
+  /usr/share/emscripten/cache/sysroot/include/alloca.h \
+  /usr/share/emscripten/cache/sysroot/include/strings.h

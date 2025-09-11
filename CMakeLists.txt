@@ -38,10 +38,20 @@ enable_language(CXX)
 
 list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake")
 
-option(MUJOCO_BUILD_EXAMPLES "Build samples for MuJoCo" ON)
-option(MUJOCO_BUILD_SIMULATE "Build simulate library for MuJoCo" ON)
-option(MUJOCO_BUILD_TESTS "Build tests for MuJoCo" ON)
-option(MUJOCO_TEST_PYTHON_UTIL "Build and test utility libraries for Python bindings" ON)
+# Fix for Emscripten builds - LibM is built-in
+if(EMSCRIPTEN)
+  # Disable treating warnings as errors for Emscripten
+  add_compile_options(-Wno-error=unused-command-line-argument)
+  # Tell CCD that we have libm
+  set(LIBM_LIBRARY "m" CACHE STRING "Math library for Emscripten" FORCE)
+  # Add math library to linker flags
+  set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -lm")
+endif()
+
+option(MUJOCO_BUILD_EXAMPLES "Build samples for MuJoCo" OFF)
+option(MUJOCO_BUILD_SIMULATE "Build simulate library for MuJoCo" OFF)
+option(MUJOCO_BUILD_TESTS "Build tests for MuJoCo" OFF)
+option(MUJOCO_TEST_PYTHON_UTIL "Build and test utility libraries for Python bindings" OFF)
 option(MUJOCO_WITH_USD "Build with OpenUSD" OFF)
 
 # Option to provide a path to an existing USD build directory or to Houdini HFS directory.
@@ -137,7 +147,6 @@ target_link_options(
 target_link_libraries(
   mujoco
   PRIVATE ccd
-          lodepng
           qhullstatic_r
           tinyobjloader
           tinyxml2

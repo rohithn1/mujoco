@@ -1,0 +1,37 @@
+_deps/ccd-build/src/CMakeFiles/ccd.dir/ccd.c.o: \
+  /home/rohith/c/mujoco/build_wasm_webgl/_deps/ccd-src/src/ccd.c \
+  /mnt/c/Users/Rohith/emsdk/upstream/emscripten/cache/sysroot/include/stdio.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/emscripten/cache/sysroot/include/wasi/api.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/lib/clang/22/include/stddef.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/emscripten/cache/sysroot/include/stddef.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/lib/clang/22/include/__stddef_header_macro.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/lib/clang/22/include/__stddef_ptrdiff_t.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/lib/clang/22/include/__stddef_size_t.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/lib/clang/22/include/__stddef_wchar_t.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/lib/clang/22/include/__stddef_null.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/lib/clang/22/include/__stddef_max_align_t.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/lib/clang/22/include/__stddef_offsetof.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/lib/clang/22/include/stdint.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/emscripten/cache/sysroot/include/stdint.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/emscripten/cache/sysroot/include/bits/alltypes.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/emscripten/cache/sysroot/include/bits/stdint.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/emscripten/cache/sysroot/include/features.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/lib/clang/22/include/float.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/emscripten/cache/sysroot/include/float.h \
+  /home/rohith/c/mujoco/build_wasm_webgl/_deps/ccd-src/src/ccd/ccd.h \
+  /home/rohith/c/mujoco/build_wasm_webgl/_deps/ccd-src/src/ccd/vec3.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/emscripten/cache/sysroot/include/compat/math.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/emscripten/cache/sysroot/include/math.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/emscripten/cache/sysroot/include/compat/stdlib.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/emscripten/cache/sysroot/include/stdlib.h \
+  /home/rohith/c/mujoco/build_wasm_webgl/_deps/ccd-src/src/ccd/compiler.h \
+  /home/rohith/c/mujoco/build_wasm_webgl/_deps/ccd-build/src/ccd/config.h \
+  /home/rohith/c/mujoco/build_wasm_webgl/_deps/ccd-src/src/ccd/ccd_export.h \
+  /home/rohith/c/mujoco/build_wasm_webgl/_deps/ccd-src/src/simplex.h \
+  /home/rohith/c/mujoco/build_wasm_webgl/_deps/ccd-src/src/support.h \
+  /home/rohith/c/mujoco/build_wasm_webgl/_deps/ccd-src/src/polytope.h \
+  /home/rohith/c/mujoco/build_wasm_webgl/_deps/ccd-src/src/list.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/emscripten/cache/sysroot/include/compat/string.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/emscripten/cache/sysroot/include/string.h \
+  /home/rohith/c/mujoco/build_wasm_webgl/_deps/ccd-src/src/alloc.h \
+  /home/rohith/c/mujoco/build_wasm_webgl/_deps/ccd-src/src/dbg.h

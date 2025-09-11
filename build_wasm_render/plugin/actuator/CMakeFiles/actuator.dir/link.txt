@@ -1,0 +1,2 @@
+"emar" cr ../../lib/libactuator.a CMakeFiles/actuator.dir/pid.cc.o CMakeFiles/actuator.dir/register.cc.o
+"emranlib" ../../lib/libactuator.a

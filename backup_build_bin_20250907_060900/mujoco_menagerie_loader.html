@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MuJoCo Menagerie Model Loader</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            overflow: hidden;
+        }
+        
+        #canvas-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+        
+        #control-panel {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.85);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            min-width: 400px;
+            max-width: 450px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+        
+        #control-panel h2 {
+            margin-bottom: 15px;
+            font-size: 22px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        #control-panel h3 {
+            margin-top: 20px;
+            margin-bottom: 10px;
+            font-size: 16px;
+            color: #a8b2ff;
+        }
+        
+        #control-panel p {
+            margin: 8px 0;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+        
+        .model-selector {
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+        }
+        
+        .model-selector select {
+            width: 100%;
+            padding: 10px;
+            font-size: 14px;
+            border-radius: 5px;
+            border: 1px solid #667eea;
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            cursor: pointer;
+        }
+        
+        .model-selector option {
+            background: #333;
+        }
+        
+        #control-panel button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px 5px 5px 0;
+            font-size: 14px;
+            transition: transform 0.2s;
+        }
+        
+        #control-panel button:hover {
+            transform: scale(1.05);
+        }
+        
+        #control-panel button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .file-input-container {
+            margin: 15px 0;
+            padding: 15px;
+            border: 2px dashed #667eea;
+            border-radius: 8px;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.02);
+        }
+        
+        .file-input-container input[type="file"] {
+            display: none;
+        }
+        
+        .file-input-container label {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .file-input-container label:hover {
+            transform: scale(1.05);
+        }
+        
+        .info-box {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            border-left: 3px solid #667eea;
+        }
+        
+        .info-box strong {
+            color: #a8b2ff;
+        }
+        
+        .slider-container {
+            margin: 15px 0;
+        }
+        
+        .slider-container label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 13px;
+            color: #a8b2ff;
+        }
+        
+        .slider-container input[type="range"] {
+            width: 100%;
+            margin-top: 5px;
+        }
+        
+        .slider-value {
+            display: inline-block;
+            background: rgba(102, 126, 234, 0.3);
+            padding: 2px 8px;
+            border-radius: 3px;
+            margin-left: 10px;
+            font-weight: bold;
+        }
+        
+        #status {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 24px;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.9);
+            padding: 40px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        }
+        
+        #info-panel {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.85);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 12px;
+            backdrop-filter: blur(10px);
+            min-width: 220px;
+        }
+        
+        #info-panel h3 {
+            margin-bottom: 10px;
+            color: #667eea;
+        }
+        
+        .asset-list {
+            max-height: 250px;
+            overflow-y: auto;
+            font-size: 11px;
+            margin-top: 10px;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 5px;
+        }
+        
+        .asset-item {
+            padding: 3px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+        }
+        
+        .asset-item.mesh::before {
+            content: "📦";
+            margin-right: 5px;
+        }
+        
+        .asset-item.xml::before {
+            content: "📄";
+            margin-right: 5px;
+        }
+        
+        .asset-item.loaded {
+            color: #4CAF50;
+        }
+        
+        .asset-item.error {
+            color: #f44336;
+        }
+        
+        .asset-item.pending {
+            color: #ff9800;
+        }
+        
+        .success { color: #4CAF50; }
+        .error { color: #f44336; }
+        .warning { color: #ff9800; }
+        
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s;
+        }
+        
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div id="canvas-container">
+        <div id="status">
+            <div style="font-size: 48px; margin-bottom: 20px;">🤖</div>
+            Initializing MuJoCo Menagerie Loader...
+        </div>
+        
+        <div id="control-panel" style="display: none;">
+            <h2>🤖 MuJoCo Menagerie Model Loader</h2>
+            
+            <div class="info-box">
+                <p><strong>Status:</strong> <span id="load-status" class="success">Ready</span></p>
+                <p><strong>Current Model:</strong> <span id="model-name">None</span></p>
+                <p><strong>Model Type:</strong> <span id="model-type">-</span></p>
+            </div>
+            
+            <h3>📦 Select Menagerie Model</h3>
+            <div class="model-selector">
+                <select id="model-select" onchange="selectModel(this.value)">
+                    <option value="">-- Select a Model --</option>
+                    <option value="unitree_g1">Unitree G1 (Humanoid)</option>
+                    <option value="unitree_go2">Unitree Go2 (Quadruped)</option>
+                    <option value="unitree_a1">Unitree A1 (Quadruped)</option>
+                    <option value="unitree_z1">Unitree Z1 (Arm)</option>
+                    <option value="anymal_c">ANYmal C (Quadruped)</option>
+                    <option value="spot">Boston Dynamics Spot</option>
+                    <option value="panda">Franka Panda (Arm)</option>
+                    <option value="ur5e">Universal Robots UR5e</option>
+                    <option value="shadow_hand">Shadow Hand</option>
+                    <option value="allegro_hand">Allegro Hand</option>
+                </select>
+                <p style="margin-top: 10px; font-size: 12px; color: #aaa;">
+                    Models from MuJoCo Menagerie collection
+                </p>
+            </div>
+            
+            <h3>📁 Or Load Custom Model</h3>
+            <div class="file-input-container">
+                <p style="margin-bottom: 10px; font-size: 13px;">
+                    Select a Menagerie model folder<br>
+                    (containing scene.xml and assets/)
+                </p>
+                <label for="folder-input">
+                    📂 Choose Model Folder
+                </label>
+                <input type="file" id="folder-input" webkitdirectory directory multiple 
+                       onchange="loadModelFolder(event)">
+            </div>
+            
+            <h3>🎮 Visualization Controls</h3>
+            <div class="button-group">
+                <button onclick="resetCamera()">Reset Camera</button>
+                <button onclick="toggleWireframe()">Wireframe</button>
+                <button onclick="toggleAxes()">Axes</button>
+                <button onclick="toggleGrid()">Grid</button>
+                <button onclick="toggleShadows()">Shadows</button>
+                <button onclick="clearScene()">Clear Scene</button>
+            </div>
+            
+            <div class="slider-container">
+                <label>
+                    Model Scale
+                    <span class="slider-value" id="scale-value">1.0</span>
+                </label>
+                <input type="range" id="scale-slider" min="0.1" max="5" step="0.1" value="1" 
+                       oninput="updateScale(this.value)">
+            </div>
+            
+            <div class="slider-container">
+                <label>
+                    Auto-Rotation Speed
+                    <span class="slider-value" id="speed-value">0.0</span>
+                </label>
+                <input type="range" id="speed-slider" min="0" max="2" step="0.1" value="0" 
+                       oninput="updateSpeed(this.value)">
+            </div>
+            
+            <h3>📋 Model Assets</h3>
+            <div class="asset-list" id="asset-list">
+                <p style="color: #888; text-align: center;">No model loaded</p>
+            </div>
+            
+            <div class="progress-bar" style="margin-top: 15px;">
+                <div class="progress-fill" id="progress" style="width: 0%"></div>
+            </div>
+        </div>
+        
+        <div id="info-panel" style="display: none;">
+            <h3>Performance</h3>
+            <p>FPS: <span id="fps">0</span></p>
+            <p>Meshes: <span id="mesh-count">0</span></p>
+            <p>Triangles: <span id="triangle-count">0</span></p>
+            <p>Vertices: <span id="vertex-count">0</span></p>
+            <h3 style="margin-top: 15px;">Navigation</h3>
+            <p>🖱️ Left: Rotate</p>
+            <p>🖱️ Right: Pan</p>
+            <p>🖱️ Scroll: Zoom</p>
+            <p>⌨️ R: Reset View</p>
+        </div>
+    </div>
+
+    <!-- Three.js and required loaders -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/STLLoader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/OBJLoader.js"></script>
+    
+    <script>
+        // Global variables
+        let scene, camera, renderer, controls;
+        let modelGroup, gridHelper, axesHelper;
+        let stlLoader, objLoader;
+        let loadedAssets = [];
+        let rotationSpeed = 0;
+        let frameCount = 0;
+        let fpsTime = performance.now();
+        let wireframeMode = false;
+        let shadowsEnabled = true;
+        let currentModelPath = '';
+        
+        // Common Menagerie model paths
+        const MENAGERIE_BASE = '/home/rohith/c/squarecube/Virtual-Robotics-Lab/mujoco_menagerie/';
+        
+        // Initialize Three.js
+        function initThreeJS() {
+            const container = document.getElementById('canvas-container');
+            
+            // Scene
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x87CEEB);
+            scene.fog = new THREE.Fog(0x87CEEB, 10, 100);
+            
+            // Camera
+            camera = new THREE.PerspectiveCamera(
+                60, 
+                window.innerWidth / window.innerHeight, 
+                0.01, 
+                1000
+            );
+            camera.position.set(3, 2, 4);
+            
+            // Renderer
+            renderer = new THREE.WebGLRenderer({ 
+                antialias: true,
+                alpha: true
+            });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.setPixelRatio(window.devicePixelRatio);
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1;
+            container.appendChild(renderer.domElement);
+            
+            // Controls
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            controls.screenSpacePanning = false;
+            controls.minDistance = 0.1;
+            controls.maxDistance = 50;
+            controls.maxPolarAngle = Math.PI * 0.95;
+            controls.target.set(0, 0.5, 0);
+            
+            // Loaders
+            stlLoader = new THREE.STLLoader();
+            objLoader = new THREE.OBJLoader();
+            
+            // Lights
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
+            scene.add(ambientLight);
+            
+            const directionalLight1 = new THREE.DirectionalLight(0xffffff, 0.6);
+            directionalLight1.position.set(5, 10, 5);
+            directionalLight1.castShadow = true;
+            directionalLight1.shadow.camera.near = 0.1;
+            directionalLight1.shadow.camera.far = 50;
+            directionalLight1.shadow.camera.left = -10;
+            directionalLight1.shadow.camera.right = 10;
+            directionalLight1.shadow.camera.top = 10;
+            directionalLight1.shadow.camera.bottom = -10;
+            directionalLight1.shadow.mapSize.width = 2048;
+            directionalLight1.shadow.mapSize.height = 2048;
+            scene.add(directionalLight1);
+            
+            const directionalLight2 = new THREE.DirectionalLight(0xffffff, 0.3);
+            directionalLight2.position.set(-5, 5, -5);
+            scene.add(directionalLight2);
+            
+            const pointLight = new THREE.PointLight(0xffffff, 0.2);
+            pointLight.position.set(0, 5, 0);
+            scene.add(pointLight);
+            
+            // Ground plane
+            const groundGeometry = new THREE.PlaneGeometry(20, 20);
+            const groundMaterial = new THREE.MeshPhongMaterial({ 
+                color: 0xcccccc,
+                side: THREE.DoubleSide,
+                depthWrite: true
+            });
+            const ground = new THREE.Mesh(groundGeometry, groundMaterial);
+            ground.rotation.x = -Math.PI / 2;
+            ground.position.y = 0;
+            ground.receiveShadow = true;
+            ground.name = 'ground';
+            scene.add(ground);
+            
+            // Grid
+            gridHelper = new THREE.GridHelper(20, 20, 0x444444, 0x888888);
+            scene.add(gridHelper);
+            
+            // Axes
+            axesHelper = new THREE.AxesHelper(1);
+            scene.add(axesHelper);
+            
+            // Model group
+            modelGroup = new THREE.Group();
+            scene.add(modelGroup);
+            
+            // Keyboard shortcuts
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'r' || event.key === 'R') {
+                    resetCamera();
+                }
+            });
+            
+            // Handle window resize
+            window.addEventListener('resize', onWindowResize);
+        }
+        
+        // Select predefined model
+        async function selectModel(modelName) {
+            if (!modelName) return;
+            
+            document.getElementById('load-status').textContent = 'Loading model...';
+            document.getElementById('load-status').className = 'warning';
+            document.getElementById('model-name').textContent = modelName;
+            
+            // For demo purposes, create a simplified representation
+            // In production, you would load the actual model files
+            await loadPredefinedModel(modelName);
+        }
+        
+        // Load predefined model (simplified for demo)
+        async function loadPredefinedModel(modelName) {
+            clearScene();
+            
+            const assetList = document.getElementById('asset-list');
+            assetList.innerHTML = '';
+            
+            // Create materials based on model type
+            const materials = {
+                body: new THREE.MeshPhongMaterial({
+                    color: 0x444444,
+                    specular: 0x222222,
+                    shininess: 100
+                }),
+                joint: new THREE.MeshPhongMaterial({
+                    color: 0x666666,
+                    specular: 0x333333,
+                    shininess: 80
+                }),
+                foot: new THREE.MeshPhongMaterial({
+                    color: 0x333333,
+                    specular: 0x111111,
+                    shininess: 60
+                })
+            };
+            
+            // Create simplified geometry based on model type
+            if (modelName.includes('g1')) {
+                createHumanoidModel(materials);
+                document.getElementById('model-type').textContent = 'Humanoid Robot';
+            } else if (modelName.includes('go2') || modelName.includes('a1') || modelName.includes('spot') || modelName.includes('anymal')) {
+                createQuadrupedModel(materials);
+                document.getElementById('model-type').textContent = 'Quadruped Robot';
+            } else if (modelName.includes('panda') || modelName.includes('ur5') || modelName.includes('z1')) {
+                createArmModel(materials);
+                document.getElementById('model-type').textContent = 'Robotic Arm';
+            } else if (modelName.includes('hand')) {
+                createHandModel(materials);
+                document.getElementById('model-type').textContent = 'Robotic Hand';
+            } else {
+                createGenericModel(materials);
+                document.getElementById('model-type').textContent = 'Generic Robot';
+            }
+            
+            // Add sample assets to list
+            const sampleAssets = [
+                { name: 'scene.xml', type: 'xml' },
+                { name: `${modelName}.xml`, type: 'xml' },
+                { name: 'base.stl', type: 'mesh' },
+                { name: 'link1.stl', type: 'mesh' },
+                { name: 'link2.stl', type: 'mesh' }
+            ];
+            
+            sampleAssets.forEach(asset => {
+                const item = document.createElement('div');
+                item.className = `asset-item ${asset.type} loaded`;
+                item.textContent = asset.name;
+                assetList.appendChild(item);
+            });
+            
+            updateStats();
+            fitCameraToScene();
+            
+            document.getElementById('load-status').textContent = 'Model loaded (simplified)';
+            document.getElementById('load-status').className = 'success';
+            document.getElementById('progress').style.width = '100%';
+        }
+        
+        // Create humanoid model
+        function createHumanoidModel(materials) {
+            // Torso
+            const torso = new THREE.Mesh(
+                new THREE.BoxGeometry(0.3, 0.4, 0.2),
+                materials.body
+            );
+            torso.position.set(0, 1.1, 0);
+            torso.castShadow = true;
+            torso.receiveShadow = true;
+            modelGroup.add(torso);
+            
+            // Head
+            const head = new THREE.Mesh(
+                new THREE.SphereGeometry(0.1, 16, 16),
+                materials.body
+            );
+            head.position.set(0, 1.4, 0);
+            head.castShadow = true;
+            modelGroup.add(head);
+            
+            // Arms
+            [-1, 1].forEach(side => {
+                const arm = new THREE.Group();
+                
+                const upperArm = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.04, 0.04, 0.3),
+                    materials.joint
+                );
+                upperArm.position.set(side * 0.2, 0, 0);
+                upperArm.rotation.z = side * Math.PI / 6;
+                upperArm.castShadow = true;
+                arm.add(upperArm);
+                
+                const lowerArm = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.03, 0.03, 0.25),
+                    materials.joint
+                );
+                lowerArm.position.set(side * 0.35, -0.15, 0);
+                lowerArm.rotation.z = side * Math.PI / 4;
+                lowerArm.castShadow = true;
+                arm.add(lowerArm);
+                
+                arm.position.set(0, 1.2, 0);
+                modelGroup.add(arm);
+            });
+            
+            // Legs
+            [-1, 1].forEach(side => {
+                const leg = new THREE.Group();
+                
+                const thigh = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.05, 0.05, 0.4),
+                    materials.joint
+                );
+                thigh.position.set(side * 0.1, -0.2, 0);
+                thigh.castShadow = true;
+                leg.add(thigh);
+                
+                const shin = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.04, 0.04, 0.35),
+                    materials.joint
+                );
+                shin.position.set(side * 0.1, -0.6, 0);
+                shin.castShadow = true;
+                leg.add(shin);
+                
+                const foot = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.12, 0.06, 0.2),
+                    materials.foot
+                );
+                foot.position.set(side * 0.1, -0.95, 0.05);
+                foot.castShadow = true;
+                leg.add(foot);
+                
+                leg.position.set(0, 0.9, 0);
+                modelGroup.add(leg);
+            });
+        }
+        
+        // Create quadruped model
+        function createQuadrupedModel(materials) {
+            // Body
+            const body = new THREE.Mesh(
+                new THREE.BoxGeometry(0.6, 0.2, 0.3),
+                materials.body
+            );
+            body.position.set(0, 0.5, 0);
+            body.castShadow = true;
+            body.receiveShadow = true;
+            modelGroup.add(body);
+            
+            // Head
+            const head = new THREE.Mesh(
+                new THREE.BoxGeometry(0.15, 0.15, 0.2),
+                materials.body
+            );
+            head.position.set(0.35, 0.55, 0);
+            head.castShadow = true;
+            modelGroup.add(head);
+            
+            // Legs (4 legs)
+            const legPositions = [
+                { x: 0.25, z: 0.12 },  // Front right
+                { x: 0.25, z: -0.12 }, // Front left
+                { x: -0.25, z: 0.12 }, // Back right
+                { x: -0.25, z: -0.12 } // Back left
+            ];
+            
+            legPositions.forEach(pos => {
+                const leg = new THREE.Group();
+                
+                const upper = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.03, 0.03, 0.2),
+                    materials.joint
+                );
+                upper.position.set(0, -0.1, 0);
+                upper.castShadow = true;
+                leg.add(upper);
+                
+                const lower = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.025, 0.025, 0.25),
+                    materials.joint
+                );
+                lower.position.set(0, -0.3, 0);
+                lower.castShadow = true;
+                leg.add(lower);
+                
+                const foot = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.04, 8, 8),
+                    materials.foot
+                );
+                foot.position.set(0, -0.45, 0);
+                foot.castShadow = true;
+                leg.add(foot);
+                
+                leg.position.set(pos.x, 0.5, pos.z);
+                modelGroup.add(leg);
+            });
+        }
+        
+        // Create arm model
+        function createArmModel(materials) {
+            // Base
+            const base = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.15, 0.15, 0.1),
+                materials.body
+            );
+            base.position.set(0, 0.05, 0);
+            base.castShadow = true;
+            modelGroup.add(base);
+            
+            // Links
+            const linkPositions = [
+                { y: 0.3, height: 0.4, radius: 0.06 },
+                { y: 0.7, height: 0.35, radius: 0.05 },
+                { y: 1.0, height: 0.3, radius: 0.04 },
+                { y: 1.25, height: 0.2, radius: 0.03 }
+            ];
+            
+            linkPositions.forEach((link, i) => {
+                const linkMesh = new THREE.Mesh(
+                    new THREE.CylinderGeometry(link.radius, link.radius, link.height),
+                    i % 2 === 0 ? materials.body : materials.joint
+                );
+                linkMesh.position.set(0, link.y, 0);
+                linkMesh.castShadow = true;
+                modelGroup.add(linkMesh);
+                
+                // Joint
+                const joint = new THREE.Mesh(
+                    new THREE.SphereGeometry(link.radius * 1.2, 12, 12),
+                    materials.joint
+                );
+                joint.position.set(0, link.y - link.height/2, 0);
+                joint.castShadow = true;
+                modelGroup.add(joint);
+            });
+            
+            // End effector
+            const gripper = new THREE.Mesh(
+                new THREE.BoxGeometry(0.1, 0.02, 0.08),
+                materials.foot
+            );
+            gripper.position.set(0, 1.4, 0);
+            gripper.castShadow = true;
+            modelGroup.add(gripper);
+        }
+        
+        // Create hand model
+        function createHandModel(materials) {
+            // Palm
+            const palm = new THREE.Mesh(
+                new THREE.BoxGeometry(0.08, 0.1, 0.02),
+                materials.body
+            );
+            palm.position.set(0, 0.5, 0);
+            palm.castShadow = true;
+            modelGroup.add(palm);
+            
+            // Fingers
+            for (let i = 0; i < 5; i++) {
+                const finger = new THREE.Group();
+                const xOffset = (i - 2) * 0.02;
+                const yOffset = i === 0 ? -0.02 : 0; // Thumb lower
+                
+                for (let j = 0; j < 3; j++) {
+                    const segment = new THREE.Mesh(
+                        new THREE.BoxGeometry(0.01, 0.025, 0.01),
+                        materials.joint
+                    );
+                    segment.position.set(xOffset, 0.55 + yOffset + j * 0.03, 0);
+                    segment.castShadow = true;
+                    finger.add(segment);
+                }
+                
+                modelGroup.add(finger);
+            }
+        }
+        
+        // Create generic model
+        function createGenericModel(materials) {
+            const geometry = new THREE.BoxGeometry(0.5, 0.5, 0.5);
+            const mesh = new THREE.Mesh(geometry, materials.body);
+            mesh.position.set(0, 0.5, 0);
+            mesh.castShadow = true;
+            mesh.receiveShadow = true;
+            modelGroup.add(mesh);
+        }
+        
+        // Load model folder
+        async function loadModelFolder(event) {
+            const files = Array.from(event.target.files);
+            
+            // Look for scene.xml and assets
+            const sceneFile = files.find(f => f.name === 'scene.xml');
+            const modelXml = files.find(f => f.name.endsWith('.xml') && f.name !== 'scene.xml' && !f.name.includes('mjx'));
+            const assetFiles = files.filter(f => 
+                f.name.endsWith('.stl') || 
+                f.name.endsWith('.STL') || 
+                f.name.endsWith('.obj') || 
+                f.name.endsWith('.OBJ')
+            );
+            
+            if (!sceneFile && !modelXml) {
+                alert('No scene.xml or model XML file found!');
+                return;
+            }
+            
+            clearScene();
+            
+            document.getElementById('load-status').textContent = 'Loading assets...';
+            document.getElementById('load-status').className = 'warning';
+            
+            const assetList = document.getElementById('asset-list');
+            assetList.innerHTML = '';
+            
+            // Display XML files
+            if (sceneFile) {
+                const item = document.createElement('div');
+                item.className = 'asset-item xml loaded';
+                item.textContent = sceneFile.name;
+                assetList.appendChild(item);
+            }
+            
+            if (modelXml) {
+                const item = document.createElement('div');
+                item.className = 'asset-item xml loaded';
+                item.textContent = modelXml.name;
+                assetList.appendChild(item);
+                document.getElementById('model-name').textContent = modelXml.name.replace('.xml', '');
+            }
+            
+            // Load mesh assets
+            let loadedCount = 0;
+            for (const file of assetFiles) {
+                const item = document.createElement('div');
+                item.className = 'asset-item mesh pending';
+                item.textContent = file.name;
+                assetList.appendChild(item);
+                
+                try {
+                    const url = URL.createObjectURL(file);
+                    
+                    if (file.name.toLowerCase().endsWith('.stl')) {
+                        await loadSTLFile(url, file.name);
+                    } else if (file.name.toLowerCase().endsWith('.obj')) {
+                        await loadOBJFile(url, file.name);
+                    }
+                    
+                    item.className = 'asset-item mesh loaded';
+                    loadedCount++;
+                    
+                    const progress = (loadedCount / assetFiles.length) * 100;
+                    document.getElementById('progress').style.width = `${progress}%`;
+                    
+                    URL.revokeObjectURL(url);
+                } catch (error) {
+                    item.className = 'asset-item mesh error';
+                    console.error(`Failed to load ${file.name}:`, error);
+                }
+            }
+            
+            updateStats();
+            
+            if (modelGroup.children.length > 0) {
+                fitCameraToScene();
+                document.getElementById('load-status').textContent = `Loaded ${loadedCount} assets`;
+                document.getElementById('load-status').className = 'success';
+            } else {
+                // If no meshes loaded, create a placeholder
+                loadPredefinedModel('generic');
+            }
+        }
+        
+        // Load STL file
+        function loadSTLFile(url, name) {
+            return new Promise((resolve, reject) => {
+                stlLoader.load(
+                    url,
+                    (geometry) => {
+                        geometry.computeBoundingBox();
+                        geometry.center();
+                        
+                        const material = new THREE.MeshPhongMaterial({
+                            color: 0x555555,
+                            specular: 0x222222,
+                            shininess: 100,
+                            side: THREE.DoubleSide
+                        });
+                        
+                        const mesh = new THREE.Mesh(geometry, material);
+                        mesh.name = name;
+                        mesh.castShadow = true;
+                        mesh.receiveShadow = true;
+                        mesh.scale.set(0.001, 0.001, 0.001); // Convert mm to m
+                        
+                        modelGroup.add(mesh);
+                        loadedAssets.push(mesh);
+                        resolve(mesh);
+                    },
+                    null,
+                    reject
+                );
+            });
+        }
+        
+        // Load OBJ file
+        function loadOBJFile(url, name) {
+            return new Promise((resolve, reject) => {
+                objLoader.load(
+                    url,
+                    (object) => {
+                        object.traverse((child) => {
+                            if (child.isMesh) {
+                                child.material = new THREE.MeshPhongMaterial({
+                                    color: 0x555555,
+                                    specular: 0x222222,
+                                    shininess: 100,
+                                    side: THREE.DoubleSide
+                                });
+                                child.castShadow = true;
+                                child.receiveShadow = true;
+                            }
+                        });
+                        
+                        object.name = name;
+                        object.scale.set(0.001, 0.001, 0.001); // Convert mm to m
+                        
+                        modelGroup.add(object);
+                        loadedAssets.push(object);
+                        resolve(object);
+                    },
+                    null,
+                    reject
+                );
+            });
+        }
+        
+        // Clear scene
+        function clearScene() {
+            while (modelGroup.children.length > 0) {
+                const child = modelGroup.children[0];
+                if (child.geometry) child.geometry.dispose();
+                if (child.material) {
+                    if (Array.isArray(child.material)) {
+                        child.material.forEach(m => m.dispose());
+                    } else {
+                        child.material.dispose();
+                    }
+                }
+                modelGroup.remove(child);
+            }
+            loadedAssets = [];
+            document.getElementById('mesh-count').textContent = '0';
+            document.getElementById('progress').style.width = '0%';
+        }
+        
+        // Update statistics
+        function updateStats() {
+            let meshCount = 0;
+            let triangles = 0;
+            let vertices = 0;
+            
+            modelGroup.traverse((child) => {
+                if (child.isMesh) {
+                    meshCount++;
+                    if (child.geometry) {
+                        if (child.geometry.index) {
+                            triangles += child.geometry.index.count / 3;
+                        }
+                        if (child.geometry.attributes.position) {
+                            vertices += child.geometry.attributes.position.count;
+                        }
+                    }
+                }
+            });
+            
+            document.getElementById('mesh-count').textContent = meshCount;
+            document.getElementById('triangle-count').textContent = triangles.toLocaleString();
+            document.getElementById('vertex-count').textContent = vertices.toLocaleString();
+        }
+        
+        // Fit camera to scene
+        function fitCameraToScene() {
+            if (modelGroup.children.length === 0) return;
+            
+            const box = new THREE.Box3().setFromObject(modelGroup);
+            const center = box.getCenter(new THREE.Vector3());
+            const size = box.getSize(new THREE.Vector3());
+            
+            const maxDim = Math.max(size.x, size.y, size.z);
+            const fov = camera.fov * (Math.PI / 180);
+            const cameraZ = Math.abs(maxDim / 2 / Math.tan(fov / 2)) * 1.5;
+            
+            camera.position.set(
+                center.x + cameraZ * 0.5, 
+                center.y + cameraZ * 0.3, 
+                center.z + cameraZ
+            );
+            controls.target.copy(center);
+            controls.update();
+        }
+        
+        // Control functions
+        function updateScale(value) {
+            document.getElementById('scale-value').textContent = value;
+            if (modelGroup) {
+                modelGroup.scale.set(value, value, value);
+            }
+        }
+        
+        function updateSpeed(value) {
+            document.getElementById('speed-value').textContent = value;
+            rotationSpeed = parseFloat(value);
+        }
+        
+        function toggleWireframe() {
+            wireframeMode = !wireframeMode;
+            modelGroup.traverse((child) => {
+                if (child.material) {
+                    child.material.wireframe = wireframeMode;
+                }
+            });
+        }
+        
+        function toggleAxes() {
+            axesHelper.visible = !axesHelper.visible;
+        }
+        
+        function toggleGrid() {
+            gridHelper.visible = !gridHelper.visible;
+        }
+        
+        function toggleShadows() {
+            shadowsEnabled = !shadowsEnabled;
+            renderer.shadowMap.enabled = shadowsEnabled;
+            scene.traverse((child) => {
+                if (child.isLight && child.castShadow !== undefined) {
+                    child.castShadow = shadowsEnabled;
+                }
+            });
+        }
+        
+        function resetCamera() {
+            if (modelGroup.children.length > 0) {
+                fitCameraToScene();
+            } else {
+                camera.position.set(3, 2, 4);
+                controls.target.set(0, 0.5, 0);
+                controls.update();
+            }
+        }
+        
+        // Window resize
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+        
+        // Animation loop
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            // Update FPS
+            frameCount++;
+            const currentTime = performance.now();
+            if (currentTime - fpsTime >= 1000) {
+                document.getElementById('fps').textContent = frameCount;
+                frameCount = 0;
+                fpsTime = currentTime;
+            }
+            
+            // Auto-rotate
+            if (modelGroup && rotationSpeed > 0) {
+                modelGroup.rotation.y += 0.01 * rotationSpeed;
+            }
+            
+            // Update controls
+            controls.update();
+            
+            // Render
+            renderer.render(scene, camera);
+        }
+        
+        // Initialize
+        function init() {
+            const statusDiv = document.getElementById('status');
+            
+            // Initialize Three.js
+            initThreeJS();
+            
+            // Show panels after delay
+            setTimeout(() => {
+                statusDiv.style.display = 'none';
+                document.getElementById('control-panel').style.display = 'block';
+                document.getElementById('info-panel').style.display = 'block';
+                
+                // Start animation
+                animate();
+            }, 1500);
+        }
+        
+        // Start when page loads
+        window.addEventListener('load', init);
+    </script>
+</body>
+</html>

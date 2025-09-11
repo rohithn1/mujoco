@@ -1,0 +1,21 @@
+CMakeFiles/mujoco.dir/src/engine/engine_callback.c.o: \
+  /home/rohith/c/mujoco/src/engine/engine_callback.c \
+  /home/rohith/c/mujoco/src/engine/engine_callback.h \
+  /home/rohith/c/mujoco/include/mujoco/mjdata.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/lib/clang/22/include/stddef.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/emscripten/cache/sysroot/include/stddef.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/lib/clang/22/include/__stddef_header_macro.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/lib/clang/22/include/__stddef_ptrdiff_t.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/lib/clang/22/include/__stddef_size_t.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/lib/clang/22/include/__stddef_wchar_t.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/lib/clang/22/include/__stddef_null.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/lib/clang/22/include/__stddef_max_align_t.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/lib/clang/22/include/__stddef_offsetof.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/lib/clang/22/include/stdint.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/emscripten/cache/sysroot/include/stdint.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/emscripten/cache/sysroot/include/bits/alltypes.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/emscripten/cache/sysroot/include/bits/stdint.h \
+  /home/rohith/c/mujoco/include/mujoco/mjtnum.h \
+  /home/rohith/c/mujoco/include/mujoco/mjmodel.h \
+  /home/rohith/c/mujoco/include/mujoco/mjthread.h \
+  /home/rohith/c/mujoco/include/mujoco/mjexport.h

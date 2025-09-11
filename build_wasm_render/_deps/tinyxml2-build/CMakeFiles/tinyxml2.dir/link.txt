@@ -1,0 +1,2 @@
+"emar" cr ../../lib/libtinyxml2.a CMakeFiles/tinyxml2.dir/tinyxml2.cpp.o
+"emranlib" ../../lib/libtinyxml2.a

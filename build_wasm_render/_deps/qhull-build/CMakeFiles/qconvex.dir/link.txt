@@ -1,0 +1,1 @@
+/usr/bin/emcc -O3 -DNDEBUG -flto=thin  -lm @CMakeFiles/qconvex.dir/objects1.rsp -o ../../bin/qconvex.js @CMakeFiles/qconvex.dir/linkLibs.rsp

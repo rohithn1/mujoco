@@ -58,6 +58,24 @@
   #define mjUNLIKELY(x) (x)
 #endif
 
+// Quicksort macros - currently unused in MuJoCo codebase
+// These are kept for potential future use but not required for WebAssembly build
+#ifdef __EMSCRIPTEN__
+  // Emscripten doesn't have qsort_r, but since these macros are unused,
+  // we can define them as no-ops or use standard qsort
+  #define mjQUICKSORT(base, nmemb, size, compar, arg) \
+    qsort(base, nmemb, size, compar)
+  #define quicksortfunc qsort
+#elif defined(__APPLE__)
+  #define mjQUICKSORT(base, nmemb, size, compar, arg) \
+    qsort_r(base, nmemb, size, arg, compar)
+  #define quicksortfunc qsort_r
+#else
+  #define mjQUICKSORT(base, nmemb, size, compar, arg) \
+    qsort_r(base, nmemb, size, compar, arg)
+  #define quicksortfunc qsort_r
+#endif
+
 #ifdef __cplusplus
 extern "C" {
 #endif

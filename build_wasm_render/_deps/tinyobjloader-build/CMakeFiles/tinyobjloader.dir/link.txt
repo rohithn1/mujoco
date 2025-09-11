@@ -1,0 +1,2 @@
+"emar" cr ../../lib/libtinyobjloader.a CMakeFiles/tinyobjloader.dir/tiny_obj_loader.cc.o
+"emranlib" ../../lib/libtinyobjloader.a

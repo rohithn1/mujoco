@@ -1,0 +1,2 @@
+"/home/rohith/c/emsdk/upstream/emscripten/emar" cr ../../lib/libelasticity.a CMakeFiles/elasticity.dir/cable.cc.o CMakeFiles/elasticity.dir/elasticity.cc.o CMakeFiles/elasticity.dir/register.cc.o
+"/home/rohith/c/emsdk/upstream/emscripten/emranlib" ../../lib/libelasticity.a

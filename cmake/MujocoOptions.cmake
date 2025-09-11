@@ -86,16 +86,98 @@ get_mujoco_extra_link_options(EXTRA_LINK_OPTIONS)
 
 if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" OR (CMAKE_CXX_COMPILER_ID MATCHES "Clang" AND NOT MSVC))
   set(EXTRA_COMPILE_OPTIONS
-      -Werror
       -Wall
       -Wpedantic
       -Wimplicit-fallthrough
       -Wunused
       -Wvla
-      -Wno-int-in-bool-context
       -Wno-sign-compare
       -Wno-unknown-pragmas
   )
+  # Only add -Werror if not building with Emscripten
+  if(NOT EMSCRIPTEN)
+    list(APPEND EXTRA_COMPILE_OPTIONS -Werror)
+  endif()
+  # Only add -Werror if not building with Emscripten
+  if(NOT EMSCRIPTEN)
+    list(APPEND EXTRA_COMPILE_OPTIONS -Werror)
+  endif()
+  # Only add -Werror if not building with Emscripten
+  if(NOT EMSCRIPTEN)
+    list(APPEND EXTRA_COMPILE_OPTIONS -Werror)
+  endif()
+  # Only add -Werror if not building with Emscripten
+  if(NOT EMSCRIPTEN)
+    list(APPEND EXTRA_COMPILE_OPTIONS -Werror)
+  endif()
+  # Only add -Werror if not building with Emscripten
+  if(NOT EMSCRIPTEN)
+    list(APPEND EXTRA_COMPILE_OPTIONS -Werror)
+  endif()
+  # Only add -Werror if not building with Emscripten
+  if(NOT EMSCRIPTEN)
+    list(APPEND EXTRA_COMPILE_OPTIONS -Werror)
+  endif()
+  # Only add -Werror if not building with Emscripten
+  if(NOT EMSCRIPTEN)
+    list(APPEND EXTRA_COMPILE_OPTIONS -Werror)
+  endif()
+  # Only add -Werror if not building with Emscripten
+  if(NOT EMSCRIPTEN)
+    list(APPEND EXTRA_COMPILE_OPTIONS -Werror)
+  endif()
+  # Only add -Werror if not building with Emscripten
+  if(NOT EMSCRIPTEN)
+    list(APPEND EXTRA_COMPILE_OPTIONS -Werror)
+  endif()
+  # Only add -Werror if not building with Emscripten
+  if(NOT EMSCRIPTEN)
+    list(APPEND EXTRA_COMPILE_OPTIONS -Werror)
+  endif()
+  # Only add -Werror if not building with Emscripten
+  if(NOT EMSCRIPTEN)
+    list(APPEND EXTRA_COMPILE_OPTIONS -Werror)
+  endif()
+  # Only add -Werror if not building with Emscripten
+  if(NOT EMSCRIPTEN)
+    list(APPEND EXTRA_COMPILE_OPTIONS -Werror)
+  endif()
+  # Only add -Werror if not building with Emscripten
+  if(NOT EMSCRIPTEN)
+    list(APPEND EXTRA_COMPILE_OPTIONS -Werror)
+  endif()
+  # Only add -Werror if not building with Emscripten
+  if(NOT EMSCRIPTEN)
+    list(APPEND EXTRA_COMPILE_OPTIONS -Werror)
+  endif()
+  # Only add -Werror if not building with Emscripten
+  if(NOT EMSCRIPTEN)
+    list(APPEND EXTRA_COMPILE_OPTIONS -Werror)
+  endif()
+  # Only add -Werror if not building with Emscripten
+  if(NOT EMSCRIPTEN)
+    list(APPEND EXTRA_COMPILE_OPTIONS -Werror)
+  endif()
+  # Only add -Werror if not building with Emscripten
+  if(NOT EMSCRIPTEN)
+    list(APPEND EXTRA_COMPILE_OPTIONS -Werror)
+  endif()
+  # Only add -Werror if not building with Emscripten
+  if(NOT EMSCRIPTEN)
+    list(APPEND EXTRA_COMPILE_OPTIONS -Werror)
+  endif()
+  # Only add -Werror if not building with Emscripten
+  if(NOT EMSCRIPTEN)
+    list(APPEND EXTRA_COMPILE_OPTIONS -Werror)
+  endif()
+  # Only add -Werror if not building with Emscripten
+  if(NOT EMSCRIPTEN)
+    list(APPEND EXTRA_COMPILE_OPTIONS -Werror)
+  endif()
+  # Only add -Werror if not building with Emscripten
+  if(NOT EMSCRIPTEN)
+    list(APPEND EXTRA_COMPILE_OPTIONS -Werror)
+  endif()
   if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     # Set -Wimplicit-fallthrough=5 to only allow fallthrough annotation via __attribute__.
     set(EXTRA_COMPILE_OPTIONS ${EXTRA_COMPILE_OPTIONS} -Wimplicit-fallthrough=5

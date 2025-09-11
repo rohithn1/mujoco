@@ -1,0 +1,387 @@
+============================================
+  MuJoCo WebAssembly Build with Rendering
+============================================
+
+📁 MuJoCo root: /home/rohith/c/mujoco
+
+📝 Applying build fixes...
+  • Patching MujocoOptions.cmake to disable -Werror for Emscripten...
+  • Patching CMakeLists.txt for Emscripten LibM support...
+✅ Build fixes applied
+
+🔍 Checking for Emscripten...
+✅ Emscripten found: emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 3.1.6 ()
+
+🏗️  Preparing build directory...
+✅ Build directory created: /home/rohith/c/mujoco/build_wasm_webgl
+
+⚙️  Configuring with CMake...
+
+configure: cmake .. -DCMAKE_BUILD_TYPE=Release -DMUJOCO_BUILD_EXAMPLES=OFF -DMUJOCO_BUILD_TESTS=OFF -DMUJOCO_BUILD_SIMULATE=OFF -DMUJOCO_BUILD_PYTHON=OFF -DLIBM_LIBRARY=m -DCMAKE_TOOLCHAIN_FILE=/usr/share/emscripten/cmake/Modules/Platform/Emscripten.cmake -DCMAKE_CROSSCOMPILING_EMULATOR=/usr/bin/node;--experimental-wasm-threads
+-- Performing Test CAN_BUILD_AVX
+-- Performing Test CAN_BUILD_AVX - Failed
+-- Performing Test SUPPORTS_LLD
+-- Performing Test SUPPORTS_LLD - Success
+-- Performing Test SUPPORTS_GC_SECTIONS
+-- Performing Test SUPPORTS_GC_SECTIONS - Success
+-- mujoco::FindOrFetch: checking for targets in package `qhull`
+-- mujoco::FindOrFetch: checking for targets in package `qhull` - target `qhull` not defined.
+-- mujoco::FindOrFetch: Using FetchContent to retrieve `qhull`
+CMake Deprecation Warning at /usr/share/emscripten/cmake/Modules/CheckTypeSize.cmake:85 (cmake_policy):
+  Compatibility with CMake < 3.5 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value or use a ...<max> suffix to tell
+  CMake that the project does not need compatibility with older versions.
+Call Stack (most recent call first):
+  build_wasm_webgl/_deps/qhull-src/build/CMakeModules/CheckLFS.cmake:4 (include)
+  build_wasm_webgl/_deps/qhull-src/CMakeLists.txt:101 (include)
+
+
+-- Looking for sys/types.h
+-- Looking for sys/types.h - found
+-- Looking for inttypes.h
+-- Looking for inttypes.h - found
+-- Looking for stddef.h
+-- Looking for stddef.h - found
+-- Looking for stdint.h
+-- Looking for stdint.h - found
+-- Check size of off_t
+-- Check size of off_t - done
+-- Check size of off64_t
+-- Check size of off64_t - failed
+-- Check size of __int64
+-- Check size of __int64 - failed
+-- 
+-- ========== qhull Build Information ==========
+-- Build Version:                             8.1-alpha3
+-- Install Prefix (CMAKE_INSTALL_PREFIX):     /usr/share/emscripten/cache/sysroot
+-- Binary Directory (CMAKE_INSTALL_BINDIR):   bin
+-- Library Directory (CMAKE_INSTALL_LIBDIR):  lib
+-- Include Directory (CMAKE_INSTALL_INCLUDEDIR): include
+-- Documentation Directory (CMAKE_INSTALL_DOCDIR): share/doc/mujoco
+-- Man Pages Directory (CMAKE_INSTALL_MANDIR): share/man
+-- Build Type (CMAKE_BUILD_TYPE):             Release
+-- Build static libraries:                    ON
+-- Build shared library:                      OFF
+-- Use shared library for linking apps:       OFF
+-- Build tests:				   OFF
+-- To override these options, add -D{OPTION_NAME}=... to the cmake command
+--   Build the debug targets                  -DCMAKE_BUILD_TYPE=Debug
+-- 
+-- To build and install qhull, enter "make" and "make install"
+-- To smoketest qhull, enter "ctest"
+-- 
+CMake Warning (dev) at build_wasm_webgl/_deps/qhull-src/CMakeLists.txt:363 (add_library):
+  ADD_LIBRARY called with SHARED option but the target platform does not
+  support dynamic linking.  Building a STATIC library instead.  This may lead
+  to problems.
+This warning is for project developers.  Use -Wno-dev to suppress it.
+
+CMake Warning (dev) at build_wasm_webgl/_deps/qhull-src/CMakeLists.txt:383 (add_library):
+  ADD_LIBRARY called with SHARED option but the target platform does not
+  support dynamic linking.  Building a STATIC library instead.  This may lead
+  to problems.
+This warning is for project developers.  Use -Wno-dev to suppress it.
+
+CMake Warning (dev) at build_wasm_webgl/_deps/qhull-src/CMakeLists.txt:405 (add_library):
+  ADD_LIBRARY called with SHARED option but the target platform does not
+  support dynamic linking.  Building a STATIC library instead.  This may lead
+  to problems.
+This warning is for project developers.  Use -Wno-dev to suppress it.
+
+-- mujoco::FindOrFetch: Using FetchContent to retrieve `qhull` - Done
+-- mujoco::FindOrFetch: checking for targets in package `tinyxml2`
+-- mujoco::FindOrFetch: checking for targets in package `tinyxml2` - target `tinyxml2` not defined.
+-- mujoco::FindOrFetch: Using FetchContent to retrieve `tinyxml2`
+-- mujoco::FindOrFetch: Using FetchContent to retrieve `tinyxml2` - Done
+-- mujoco::FindOrFetch: checking for targets in package `tinyobjloader`
+-- mujoco::FindOrFetch: checking for targets in package `tinyobjloader` - target `tinyobjloader` not defined.
+-- mujoco::FindOrFetch: Using FetchContent to retrieve `tinyobjloader`
+CMake Deprecation Warning at build_wasm_webgl/_deps/tinyobjloader-src/CMakeLists.txt:5 (cmake_minimum_required):
+  Compatibility with CMake < 3.5 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value or use a ...<max> suffix to tell
+  CMake that the project does not need compatibility with older versions.
+
+
+-- mujoco::FindOrFetch: Using FetchContent to retrieve `tinyobjloader` - Done
+-- mujoco::FindOrFetch: checking for targets in package `ccd`
+-- mujoco::FindOrFetch: checking for targets in package `ccd` - target `ccd` not defined.
+-- mujoco::FindOrFetch: Using FetchContent to retrieve `ccd`
+CMake Deprecation Warning at build_wasm_webgl/_deps/ccd-src/CMakeLists.txt:1 (cmake_minimum_required):
+  Compatibility with CMake < 3.5 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value or use a ...<max> suffix to tell
+  CMake that the project does not need compatibility with older versions.
+
+
+CMake Warning (dev) at build_wasm_webgl/_deps/ccd-src/CMakeLists.txt:9 (project):
+  Policy CMP0048 is not set: project() command manages VERSION variables.
+  Run "cmake --help-policy CMP0048" for policy details.  Use the cmake_policy
+  command to set the policy and suppress this warning.
+
+  The following variable(s) would be set to empty:
+
+    PROJECT_VERSION
+    PROJECT_VERSION_MAJOR
+    PROJECT_VERSION_MINOR
+    PROJECT_VERSION_PATCH
+This warning is for project developers.  Use -Wno-dev to suppress it.
+
+-- Performing Test COMPILER_SUPPORTS_VISIBILITY
+-- Performing Test COMPILER_SUPPORTS_VISIBILITY - Success
+-- mujoco::FindOrFetch: Using FetchContent to retrieve `ccd` - Done
+CMake Warning (dev) at CMakeLists.txt:109 (add_library):
+  ADD_LIBRARY called with SHARED option but the target platform does not
+  support dynamic linking.  Building a STATIC library instead.  This may lead
+  to problems.
+This warning is for project developers.  Use -Wno-dev to suppress it.
+
+CMake Warning (dev) at plugin/elasticity/CMakeLists.txt:27 (add_library):
+  ADD_LIBRARY called with SHARED option but the target platform does not
+  support dynamic linking.  Building a STATIC library instead.  This may lead
+  to problems.
+This warning is for project developers.  Use -Wno-dev to suppress it.
+
+CMake Warning (dev) at plugin/actuator/CMakeLists.txt:25 (add_library):
+  ADD_LIBRARY called with SHARED option but the target platform does not
+  support dynamic linking.  Building a STATIC library instead.  This may lead
+  to problems.
+This warning is for project developers.  Use -Wno-dev to suppress it.
+
+CMake Warning (dev) at plugin/sensor/CMakeLists.txt:26 (add_library):
+  ADD_LIBRARY called with SHARED option but the target platform does not
+  support dynamic linking.  Building a STATIC library instead.  This may lead
+  to problems.
+This warning is for project developers.  Use -Wno-dev to suppress it.
+
+CMake Warning (dev) at plugin/sdf/CMakeLists.txt:35 (add_library):
+  ADD_LIBRARY called with SHARED option but the target platform does not
+  support dynamic linking.  Building a STATIC library instead.  This may lead
+  to problems.
+This warning is for project developers.  Use -Wno-dev to suppress it.
+
+-- Configuring done (39.9s)
+-- Generating done (3.6s)
+CMake Warning:
+  Manually-specified variables were not used by the project:
+
+    MUJOCO_BUILD_PYTHON
+
+
+-- Build files have been written to: /home/rohith/c/mujoco/build_wasm_webgl
+
+✅ CMake configuration successful
+
+🔨 Building MuJoCo static libraries...
+  This will take 5-10 minutes...
+
+  Using 16 CPU cores
+make: make -j16
+[  2%] Building CXX object CMakeFiles/lodepng.dir/_deps/lodepng-src/lodepng.cpp.o
+[  2%] Building CXX object _deps/tinyxml2-build/CMakeFiles/tinyxml2.dir/tinyxml2.cpp.o
+[  2%] Building CXX object _deps/tinyobjloader-build/CMakeFiles/tinyobjloader.dir/tiny_obj_loader.cc.o
+[  2%] Building C object _deps/ccd-build/src/CMakeFiles/ccd.dir/ccd.c.o
+[  4%] Building C object _deps/ccd-build/src/CMakeFiles/ccd.dir/mpr.c.o
+[  4%] Building C object _deps/ccd-build/src/CMakeFiles/ccd.dir/polytope.c.o
+[  4%] Building C object _deps/ccd-build/src/CMakeFiles/ccd.dir/support.c.o
+[  6%] Building C object _deps/ccd-build/src/CMakeFiles/ccd.dir/vec3.c.o
+[  6%] Building C object _deps/qhull-build/CMakeFiles/qhullstatic_r.dir/src/libqhull_r/global_r.c.o
+[  6%] Building C object _deps/qhull-build/CMakeFiles/qhullstatic_r.dir/src/libqhull_r/stat_r.c.o
+[  8%] Building C object _deps/qhull-build/CMakeFiles/qhullstatic_r.dir/src/libqhull_r/geom2_r.c.o
+[  8%] Building C object _deps/qhull-build/CMakeFiles/qhullstatic_r.dir/src/libqhull_r/poly2_r.c.o
+[ 10%] Building C object _deps/qhull-build/CMakeFiles/qhullstatic_r.dir/src/libqhull_r/merge_r.c.o
+[ 10%] Building C object _deps/qhull-build/CMakeFiles/qhullstatic_r.dir/src/libqhull_r/libqhull_r.c.o
+[ 12%] Building C object _deps/qhull-build/CMakeFiles/qhullstatic_r.dir/src/libqhull_r/geom_r.c.o
+[ 12%] Building C object _deps/qhull-build/CMakeFiles/qhullstatic_r.dir/src/libqhull_r/poly_r.c.o
+[ 12%] Building C object _deps/qhull-build/CMakeFiles/qhullstatic_r.dir/src/libqhull_r/qset_r.c.o
+[ 14%] Building C object _deps/qhull-build/CMakeFiles/qhullstatic_r.dir/src/libqhull_r/random_r.c.o
+[ 14%] Building C object _deps/qhull-build/CMakeFiles/qhullstatic_r.dir/src/libqhull_r/mem_r.c.o
+[ 16%] Building C object _deps/qhull-build/CMakeFiles/qhullstatic_r.dir/src/libqhull_r/usermem_r.c.o
+[ 16%] Linking C static library ../../../lib/libccd.a
+[ 16%] Building C object _deps/qhull-build/CMakeFiles/qhullstatic_r.dir/src/libqhull_r/userprintf_r.c.o
+[ 18%] Building C object _deps/qhull-build/CMakeFiles/qhullstatic_r.dir/src/libqhull_r/io_r.c.o
+[ 18%] Building C object _deps/qhull-build/CMakeFiles/qhullstatic_r.dir/src/libqhull_r/user_r.c.o
+[ 18%] Building C object _deps/qhull-build/CMakeFiles/qhullstatic_r.dir/src/libqhull_r/accessors_r.c.o
+[ 20%] Building C object _deps/qhull-build/CMakeFiles/qhullstatic_r.dir/src/libqhull_r/rboxlib_r.c.o
+[ 20%] Building C object _deps/qhull-build/CMakeFiles/qhullstatic_r.dir/src/libqhull_r/userprintf_rbox_r.c.o
+[ 22%] Linking CXX static library ../../lib/libtinyxml2.a
+[ 22%] Built target ccd
+[ 22%] Built target tinyxml2
+[ 25%] Linking C static library ../../lib/libqhullstatic_r.a
+[ 25%] Built target qhullstatic_r
+[ 25%] Linking CXX static library lib/liblodepng.a
+[ 25%] Built target lodepng
+[ 27%] Linking CXX static library ../../lib/libtinyobjloader.a
+[ 27%] Built target tinyobjloader
+[ 29%] Building C object CMakeFiles/mujoco.dir/src/engine/engine_callback.c.o
+[ 29%] Building C object CMakeFiles/mujoco.dir/src/engine/engine_collision_box.c.o
+[ 31%] Building C object CMakeFiles/mujoco.dir/src/engine/engine_collision_convex.c.o
+[ 31%] Building C object CMakeFiles/mujoco.dir/src/engine/engine_collision_driver.c.o
+[ 31%] Building C object CMakeFiles/mujoco.dir/src/engine/engine_collision_gjk.c.o
+[ 33%] Building C object CMakeFiles/mujoco.dir/src/engine/engine_collision_primitive.c.o
+[ 33%] Building C object CMakeFiles/mujoco.dir/src/engine/engine_collision_sdf.c.o
+[ 35%] Building C object CMakeFiles/mujoco.dir/src/engine/engine_core_constraint.c.o
+[ 35%] Building C object CMakeFiles/mujoco.dir/src/engine/engine_core_smooth.c.o
+[ 35%] Building CXX object CMakeFiles/mujoco.dir/src/engine/engine_crossplatform.cc.o
+[ 37%] Building C object CMakeFiles/mujoco.dir/src/engine/engine_derivative.c.o
+[ 37%] Building C object CMakeFiles/mujoco.dir/src/engine/engine_derivative_fd.c.o
+[ 39%] Building C object CMakeFiles/mujoco.dir/src/engine/engine_forward.c.o
+[ 39%] Building C object CMakeFiles/mujoco.dir/src/engine/engine_inverse.c.o
+[ 39%] Building C object CMakeFiles/mujoco.dir/src/engine/engine_io.c.o
+[ 41%] Building C object CMakeFiles/mujoco.dir/src/engine/engine_island.c.o
+[ 41%] Building C object CMakeFiles/mujoco.dir/src/engine/engine_name.c.o
+[ 43%] Building CXX object CMakeFiles/mujoco.dir/src/engine/engine_plugin.cc.o
+[ 43%] Building C object CMakeFiles/mujoco.dir/src/engine/engine_passive.c.o
+[ 45%] Building C object CMakeFiles/mujoco.dir/src/engine/engine_print.c.o
+[ 47%] Building C object CMakeFiles/mujoco.dir/src/engine/engine_ray.c.o
+[ 47%] Building C object CMakeFiles/mujoco.dir/src/engine/engine_sensor.c.o
+[ 47%] Building C object CMakeFiles/mujoco.dir/src/engine/engine_setconst.c.o
+[ 47%] Building C object CMakeFiles/mujoco.dir/src/engine/engine_solver.c.o
+[ 50%] Building C object CMakeFiles/mujoco.dir/src/engine/engine_support.c.o
+[ 50%] Building C object CMakeFiles/mujoco.dir/src/engine/engine_util_blas.c.o
+[ 52%] Building C object CMakeFiles/mujoco.dir/src/engine/engine_util_errmem.c.o
+[ 52%] Building C object CMakeFiles/mujoco.dir/src/engine/engine_util_misc.c.o
+[ 52%] Building C object CMakeFiles/mujoco.dir/src/engine/engine_util_solve.c.o
+[ 54%] Building C object CMakeFiles/mujoco.dir/src/engine/engine_util_sparse.c.o
+[ 54%] Building C object CMakeFiles/mujoco.dir/src/engine/engine_util_spatial.c.o
+[ 56%] Building C object CMakeFiles/mujoco.dir/src/engine/engine_vis_init.c.o
+[ 56%] Building C object CMakeFiles/mujoco.dir/src/engine/engine_vis_interact.c.o
+[ 58%] Building C object CMakeFiles/mujoco.dir/src/engine/engine_vis_visualize.c.o
+[ 58%] Building CXX object CMakeFiles/mujoco.dir/src/user/user_api.cc.o
+[ 58%] Building CXX object CMakeFiles/mujoco.dir/src/user/user_cache.cc.o
+[ 60%] Building CXX object CMakeFiles/mujoco.dir/src/user/user_composite.cc.o
+[ 60%] Building CXX object CMakeFiles/mujoco.dir/src/user/user_flexcomp.cc.o
+[ 62%] Building C object CMakeFiles/mujoco.dir/src/user/user_init.c.o
+[ 62%] Building CXX object CMakeFiles/mujoco.dir/src/user/user_mesh.cc.o
+[ 62%] Building CXX object CMakeFiles/mujoco.dir/src/user/user_model.cc.o
+[ 62%] Building CXX object CMakeFiles/mujoco.dir/src/user/user_resource.cc.o
+[ 62%] Building CXX object CMakeFiles/mujoco.dir/src/user/user_vfs.cc.o
+[ 66%] Building CXX object CMakeFiles/mujoco.dir/src/user/user_objects.cc.o
+[ 66%] Building CXX object CMakeFiles/mujoco.dir/src/user/user_util.cc.o
+[ 68%] Building CXX object CMakeFiles/mujoco.dir/src/xml/xml_api.cc.o
+[ 68%] Building CXX object CMakeFiles/mujoco.dir/src/xml/xml_base.cc.o
+[ 68%] Building CXX object CMakeFiles/mujoco.dir/src/xml/xml.cc.o
+[ 70%] Building CXX object CMakeFiles/mujoco.dir/src/xml/xml_native_reader.cc.o
+[ 70%] Building CXX object CMakeFiles/mujoco.dir/src/xml/xml_numeric_format.cc.o
+[ 72%] Building CXX object CMakeFiles/mujoco.dir/src/xml/xml_native_writer.cc.o
+[ 72%] Building CXX object CMakeFiles/mujoco.dir/src/xml/xml_urdf.cc.o
+[ 72%] Building CXX object CMakeFiles/mujoco.dir/src/xml/xml_util.cc.o
+[ 75%] Building C object CMakeFiles/mujoco.dir/src/render/glad/glad.c.o
+[ 75%] Building CXX object CMakeFiles/mujoco.dir/src/render/glad/loader.cc.o
+[ 77%] Building C object CMakeFiles/mujoco.dir/src/render/render_context.c.o
+[ 77%] Building C object CMakeFiles/mujoco.dir/src/render/render_gl2.c.o
+[ 79%] Building C object CMakeFiles/mujoco.dir/src/render/render_gl3.c.o
+[ 79%] Building C object CMakeFiles/mujoco.dir/src/render/render_util.c.o
+[ 79%] Building CXX object CMakeFiles/mujoco.dir/src/thread/thread_pool.cc.o
+[ 81%] Building CXX object CMakeFiles/mujoco.dir/src/thread/thread_task.cc.o
+[ 81%] Building C object CMakeFiles/mujoco.dir/src/ui/ui_main.c.o
+[ 83%] Linking CXX static library lib/libmujoco.a
+[ 83%] Built target mujoco
+[ 85%] Building CXX object plugin/actuator/CMakeFiles/actuator.dir/pid.cc.o
+[ 85%] Building CXX object plugin/actuator/CMakeFiles/actuator.dir/register.cc.o
+[ 85%] Building CXX object plugin/sensor/CMakeFiles/sensor.dir/register.cc.o
+[ 85%] Building CXX object plugin/sensor/CMakeFiles/sensor.dir/touch_grid.cc.o
+[ 85%] Building CXX object plugin/elasticity/CMakeFiles/elasticity.dir/cable.cc.o
+[ 85%] Building CXX object plugin/elasticity/CMakeFiles/elasticity.dir/elasticity.cc.o
+[ 89%] Building CXX object plugin/elasticity/CMakeFiles/elasticity.dir/register.cc.o
+[ 89%] Building CXX object plugin/sdf/CMakeFiles/sdf_plugin.dir/sdf.cc.o
+[ 89%] Building CXX object plugin/sdf/CMakeFiles/sdf_plugin.dir/bolt.cc.o
+[ 91%] Building CXX object plugin/sdf/CMakeFiles/sdf_plugin.dir/bowl.cc.o
+[ 91%] Building CXX object plugin/sdf/CMakeFiles/sdf_plugin.dir/gear.cc.o
+[ 91%] Building CXX object plugin/sdf/CMakeFiles/sdf_plugin.dir/register.cc.o
+[ 93%] Building CXX object plugin/sdf/CMakeFiles/sdf_plugin.dir/nut.cc.o
+[ 93%] Building CXX object plugin/sdf/CMakeFiles/sdf_plugin.dir/torus.cc.o
+[ 95%] Linking CXX static library ../../lib/libactuator.a
+[ 97%] Linking CXX static library ../../lib/libsensor.a
+[100%] Linking CXX static library ../../lib/libsdf_plugin.a
+[100%] Built target actuator
+[100%] Linking CXX static library ../../lib/libelasticity.a
+[100%] Built target sensor
+[100%] Built target elasticity
+[100%] Built target sdf_plugin
+
+✅ Static libraries built successfully
+
+🔗 Linking WebAssembly module...
+
+The following emcc command links all MuJoCo static libraries into a single 
+WebAssembly module with JavaScript bindings:
+
+Key flags explained:
+  -O2                    : Optimization level 2 (good balance of size/speed)
+  -s WASM=1             : Generate WebAssembly output
+  -s MODULARIZE=1       : Wrap in a module factory function
+  -s EXPORT_NAME        : Name of the module factory function
+  -s ALLOW_MEMORY_GROWTH: Allow dynamic memory expansion
+  -s TOTAL_MEMORY       : Initial memory size (512MB)
+  -s USE_WEBGL2=1       : Enable WebGL 2.0 support
+  -s FULL_ES3=1         : Full OpenGL ES 3.0 support
+  -s MIN/MAX_WEBGL_VERSION=2: Force WebGL2 only
+  -s GL_PREINITIALIZED_CONTEXT=1: Use pre-initialized GL context
+  -s USE_GLFW=3         : Include GLFW for window management
+  -s FORCE_FILESYSTEM=1 : Include filesystem support
+  -s SIDE_MODULE=0      : Disable side module mode
+  -s LEGACY_GL_EMULATION=0: Use modern GL without emulation
+  -s GL_DEBUG=1         : Enable GL debugging
+  -s GL_ASSERTIONS=1    : Enable GL assertions
+  -s GL_TESTING=1       : Enable GL testing mode
+  --js-library          : Include dlopen stub implementations
+  -Wl,-z,stack-size     : Larger stack for complex scenes (5MB)
+  -lGL                  : Link OpenGL library statically
+  -s EXPORTED_RUNTIME_METHODS: JavaScript helper functions
+  -s EXPORTED_FUNCTIONS : MuJoCo C functions to export
+
+✅ Created dlopen stub library
+ "/usr/bin/wasm-ld-15" -o bin/libmujoco.wasm lib/libmujoco.a lib/libccd.a lib/libqhullstatic_r.a lib/libtinyxml2.a lib/libtinyobjloader.a lib/liblodepng.a -z stack-size=5242880 -L/usr/share/emscripten/cache/sysroot/lib/wasm32-emscripten -lGL-webgl2-full_es3 -lal -lhtml5 -lstubs-debug -lnoexit -lc-debug -ldlmalloc -lcompiler_rt -lc++-noexcept -lc++abi-noexcept -lsockets -mllvm -combiner-global-alias-analysis=false -mllvm -enable-emscripten-sjlj -mllvm -disable-lsr --import-undefined --strip-debug --export-if-defined=malloc --export-if-defined=free --export-if-defined=mj_loadXML --export-if-defined=mj_step --export-if-defined=mj_forward --export-if-defined=mj_makeData --export-if-defined=mj_resetData --export-if-defined=mj_deleteData --export-if-defined=mj_deleteModel --export-if-defined=mj_name2id --export-if-defined=mj_id2name --export-if-defined=mjr_defaultContext --export-if-defined=mjr_makeContext --export-if-defined=mjr_freeContext --export-if-defined=mjr_render --export-if-defined=mjr_readPixels --export-if-defined=mjr_drawPixels --export-if-defined=mjr_blitBuffer --export-if-defined=mjv_defaultCamera --export-if-defined=mjv_defaultOption --export-if-defined=mjv_defaultScene --export-if-defined=mjv_updateScene --export-if-defined=mjv_moveCamera --export-if-defined=mjv_select --export-if-defined=mjv_initPerturb --export-if-defined=mjv_applyPerturbPose --export-if-defined=mjv_applyPerturbForce --export-if-defined=mjv_averageCamera --export-if-defined=__start_em_asm --export-if-defined=__stop_em_asm --export-if-defined=__stdio_exit --export-if-defined=emscripten_stack_get_end --export-if-defined=emscripten_stack_get_free --export-if-defined=emscripten_stack_get_base --export-if-defined=emscripten_stack_init --export-if-defined=stackSave --export-if-defined=stackRestore --export-if-defined=stackAlloc --export-if-defined=__wasm_call_ctors --export-if-defined=__errno_location --export-if-defined=malloc --export-if-defined=free --export-if-defined=__dl_seterr --export-if-defined=emscripten_main_thread_process_queued_calls --export-if-defined=saveSetjmp --export-if-defined=setThrew --export-table -z stack-size=5242880 --initial-memory=536870912 --no-entry --max-memory=2147483648 --global-base=1024
+ "wasm-emscripten-finalize" --minimize-wasm-changes --dyncalls-i64 bin/libmujoco.wasm -o bin/libmujoco.wasm --detect-features
+ "/usr/bin/node" /usr/share/emscripten/src/compiler.js /tmp/tmpbq_crqgc.json
+warning: undefined symbol: dl_iterate_phdr (referenced by top-level compiled C/C++ code)
+ "wasm-opt" --strip-dwarf --post-emscripten -O2 --low-memory-unused --zero-filled-memory --strip-debug --strip-producers bin/libmujoco.wasm -o bin/libmujoco.wasm --mvp-features --enable-mutable-globals
+ "/usr/bin/node" /usr/share/emscripten/tools/acorn-optimizer.js /tmp/emscripten_temp_a4wb5s6b/libmujoco.js JSDCE minifyWhitespace
+
+✅ WebAssembly module created
+
+📦 Copying output files...
+✅ Files copied to build/bin
+
+============================================
+  ✅ BUILD SUCCESSFUL!
+============================================
+
+📁 Output location:
+   /home/rohith/c/mujoco/build_wasm_webgl/bin/
+
+📦 Files created:
+-rwxrwxrwx 1 rohith rohith 2.3M Sep  9  2025 /home/rohith/c/mujoco/build_wasm_webgl/bin/libmujoco.wasm
+   • libmujoco.wasm (2.4M)
+-rwxrwxrwx 1 rohith rohith 140K Sep  9 01:39 /home/rohith/c/mujoco/build_wasm_webgl/bin/libmujoco.js
+   • libmujoco.js (140K)
+   • test_mujoco_rendering.html
+
+🌐 To test the build:
+   cd /home/rohith/c/mujoco/build_wasm_webgl/bin
+   python3 -m http.server 8000
+   Open: http://localhost:8000/test_mujoco_rendering.html
+
+📝 Build configuration:
+   • WebGL 2.0 rendering support with dlopen stubs
+   • OpenGL ES 3.0 compatibility
+   • dlopen/dlsym stubs for MuJoCo's GL function lookup
+   • GLFW window management
+   • Full filesystem support
+   • 512MB initial memory (expandable)
+   • 5MB stack size for complex scenes
+   • Optimized for size and speed (O2)
+   • GL debugging enabled for diagnostics
+
+🔧 Patches applied:
+   • Disabled -Werror for Emscripten builds
+   • Fixed LibM library detection for CCD
+   • Added Emscripten-specific CMake configuration
+   • Provided dlopen/dlsym stubs for GL function lookup
+
+============================================

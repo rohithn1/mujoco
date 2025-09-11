@@ -1,0 +1,1 @@
+/usr/bin/emcc -O3 -DNDEBUG -flto=thin  -lm @CMakeFiles/qhull.dir/objects1.rsp -o ../../bin/qhull.js @CMakeFiles/qhull.dir/linkLibs.rsp

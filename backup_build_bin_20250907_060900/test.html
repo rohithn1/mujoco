@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MuJoCo WebAssembly Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f0f0f0;
+        }
+        #status {
+            padding: 10px;
+            margin: 10px 0;
+            background-color: #e0e0e0;
+            border-radius: 5px;
+        }
+        .success { color: green; }
+        .error { color: red; }
+    </style>
+</head>
+<body>
+    <h1>MuJoCo WebAssembly Test</h1>
+    <div id="status">Loading MuJoCo WebAssembly module...</div>
+    <div id="info"></div>
+    
+    <script src="mujoco.js"></script>
+    <script>
+        async function loadMuJoCo() {
+            const statusDiv = document.getElementById('status');
+            const infoDiv = document.getElementById('info');
+            
+            try {
+                // Initialize the MuJoCo module
+                const Module = await MuJoCo();
+                
+                statusDiv.innerHTML = '<span class="success">✓ MuJoCo WebAssembly loaded successfully!</span>';
+                
+                // Display module information
+                let info = '<h3>Module Information:</h3>';
+                info += '<ul>';
+                info += `<li>Module loaded: ${Module ? 'Yes' : 'No'}</li>`;
+                info += `<li>HEAP8 available: ${Module.HEAP8 ? 'Yes' : 'No'}</li>`;
+                info += `<li>HEAPU8 available: ${Module.HEAPU8 ? 'Yes' : 'No'}</li>`;
+                info += `<li>_malloc function: ${typeof Module._malloc}</li>`;
+                info += `<li>_free function: ${typeof Module._free}</li>`;
+                info += `<li>ccall function: ${typeof Module.ccall}</li>`;
+                info += `<li>cwrap function: ${typeof Module.cwrap}</li>`;
+                info += '</ul>';
+                
+                // Test basic memory allocation
+                if (Module._malloc && Module._free) {
+                    try {
+                        const ptr = Module._malloc(1024);
+                        if (ptr) {
+                            Module._free(ptr);
+                            info += '<p class="success">✓ Memory allocation test passed!</p>';
+                        }
+                    } catch (e) {
+                        info += `<p class="error">✗ Memory allocation test failed: ${e.message}</p>`;
+                    }
+                }
+                
+                infoDiv.innerHTML = info;
+                
+                // Make Module globally available for testing
+                window.MuJoCoModule = Module;
+                console.log('MuJoCo Module loaded:', Module);
+                
+            } catch (error) {
+                statusDiv.innerHTML = `<span class="error">✗ Failed to load MuJoCo: ${error.message}</span>`;
+                console.error('Error loading MuJoCo:', error);
+            }
+        }
+        
+        // Load MuJoCo when page is ready
+        loadMuJoCo();
+    </script>
+</body>
+</html>

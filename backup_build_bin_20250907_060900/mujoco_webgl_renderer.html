@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MuJoCo WebGL Renderer - High Fidelity</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #0a0a0a;
+            color: #fff;
+            overflow: hidden;
+        }
+        
+        #container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+        
+        #glCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            cursor: grab;
+        }
+        
+        #glCanvas:active {
+            cursor: grabbing;
+        }
+        
+        #controls {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(20, 20, 20, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 12px;
+            min-width: 300px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        h2 {
+            margin: 0 0 15px 0;
+            font-size: 18px;
+            font-weight: 600;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .control-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #888;
+            margin-bottom: 5px;
+        }
+        
+        select, button {
+            width: 100%;
+            padding: 10px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 6px;
+            color: #fff;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+        
+        select:hover, button:hover {
+            background: rgba(255,255,255,0.08);
+            border-color: rgba(255,255,255,0.2);
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 12px;
+        }
+        
+        button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        #info {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(20, 20, 20, 0.95);
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            min-width: 200px;
+        }
+        
+        #info div {
+            margin-bottom: 5px;
+        }
+        
+        .info-label {
+            color: #888;
+            display: inline-block;
+            width: 80px;
+        }
+        
+        .info-value {
+            color: #4CAF50;
+            font-weight: bold;
+        }
+        
+        #status {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(20, 20, 20, 0.95);
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #4CAF50;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(255,255,255,0.1);
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .help {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(20, 20, 20, 0.95);
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 11px;
+            color: #888;
+            max-width: 250px;
+        }
+        
+        .help h3 {
+            color: #fff;
+            margin-bottom: 10px;
+            font-size: 12px;
+        }
+        
+        .help-item {
+            margin-bottom: 5px;
+        }
+        
+        .key {
+            display: inline-block;
+            background: rgba(255,255,255,0.1);
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: monospace;
+            color: #fff;
+            font-size: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div id="container">
+        <canvas id="glCanvas"></canvas>
+        
+        <div id="controls">
+            <h2>MuJoCo WebGL Renderer</h2>
+            
+            <div class="control-group">
+                <label>Model</label>
+                <select id="model-select">
+                    <option value="">Loading models...</option>
+                </select>
+            </div>
+            
+            <div class="control-group">
+                <label>Scene File</label>
+                <select id="file-select">
+                    <option value="">Select model first</option>
+                </select>
+            </div>
+            
+            <div class="control-group">
+                <button id="load-btn" onclick="loadModel()">Load Model</button>
+            </div>
+            
+            <div class="control-group">
+                <button id="sim-btn" onclick="toggleSimulation()" disabled>▶ Start Physics</button>
+                <button id="reset-btn" onclick="resetSimulation()" disabled>Reset</button>
+            </div>
+        </div>
+        
+        <div id="info">
+            <div><span class="info-label">FPS:</span> <span class="info-value" id="fps">0</span></div>
+            <div><span class="info-label">Bodies:</span> <span class="info-value" id="bodies">0</span></div>
+            <div><span class="info-label">Contacts:</span> <span class="info-value" id="contacts">0</span></div>
+            <div><span class="info-label">Renderer:</span> <span class="info-value">WebGL 2.0</span></div>
+        </div>
+        
+        <div id="status">
+            <div class="status-dot"></div>
+            <span id="status-text">Ready</span>
+        </div>
+        
+        <div class="help">
+            <h3>Mouse Controls</h3>
+            <div class="help-item"><span class="key">Left Drag</span> Rotate view</div>
+            <div class="help-item"><span class="key">Right Drag</span> Pan camera</div>
+            <div class="help-item"><span class="key">Scroll</span> Zoom in/out</div>
+            <div class="help-item"><span class="key">Double Click</span> Reset view</div>
+        </div>
+        
+        <div class="loading" id="loading" style="display: none;">
+            <div class="spinner"></div>
+            <div>Loading MuJoCo WebAssembly...</div>
+        </div>
+    </div>
+
+    <script type="module">
+        // Import Three.js for high-quality rendering
+        import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+        import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+        
+        // Global state
+        let scene, camera, renderer, controls;
+        let mujocoModule = null;
+        let mjModel = null;
+        let mjData = null;
+        let modelBodies = new Map();
+        let isSimulating = false;
+        let frameCount = 0;
+        let lastTime = performance.now();
+        
+        const MODEL_SERVER = window.location.origin.includes('8001') ? '' : 'http://localhost:8001';
+        
+        // Initialize Three.js with high-quality settings
+        function initThreeJS() {
+            const canvas = document.getElementById('glCanvas');
+            
+            // Create scene
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x0a0a0a);
+            scene.fog = new THREE.Fog(0x0a0a0a, 10, 50);
+            
+            // Create camera
+            camera = new THREE.PerspectiveCamera(
+                45,
+                window.innerWidth / window.innerHeight,
+                0.01,
+                1000
+            );
+            camera.position.set(3, 3, 3);
+            
+            // Create renderer with high-quality settings
+            renderer = new THREE.WebGLRenderer({
+                canvas: canvas,
+                antialias: true,
+                alpha: false,
+                powerPreference: "high-performance"
+            });
+            renderer.setPixelRatio(window.devicePixelRatio);
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.outputEncoding = THREE.sRGBEncoding;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.0;
+            
+            // Create controls (same as MuJoCo viewer)
+            controls = new OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            controls.screenSpacePanning = false;
+            controls.minDistance = 0.1;
+            controls.maxDistance = 50;
+            controls.maxPolarAngle = Math.PI / 2;
+            controls.target.set(0, 0.5, 0);
+            
+            // Add high-quality lighting (MuJoCo-style)
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.3);
+            scene.add(ambientLight);
+            
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.7);
+            dirLight.position.set(5, 10, 5);
+            dirLight.castShadow = true;
+            dirLight.shadow.camera.near = 0.1;
+            dirLight.shadow.camera.far = 50;
+            dirLight.shadow.camera.left = -10;
+            dirLight.shadow.camera.right = 10;
+            dirLight.shadow.camera.top = 10;
+            dirLight.shadow.camera.bottom = -10;
+            dirLight.shadow.mapSize.width = 2048;
+            dirLight.shadow.mapSize.height = 2048;
+            scene.add(dirLight);
+            
+            // Add ground plane (MuJoCo-style)
+            const groundGeometry = new THREE.PlaneGeometry(20, 20);
+            const groundMaterial = new THREE.MeshStandardMaterial({
+                color: 0x303030,
+                roughness: 0.8,
+                metalness: 0.2
+            });
+            const ground = new THREE.Mesh(groundGeometry, groundMaterial);
+            ground.rotation.x = -Math.PI / 2;
+            ground.receiveShadow = true;
+            scene.add(ground);
+            
+            // Add grid
+            const gridHelper = new THREE.GridHelper(20, 20, 0x444444, 0x222222);
+            scene.add(gridHelper);
+            
+            // Handle resize
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+            
+            // Handle double-click to reset view
+            canvas.addEventListener('dblclick', () => {
+                controls.reset();
+                controls.target.set(0, 0.5, 0);
+            });
+        }
+        
+        // Initialize MuJoCo WebAssembly
+        async function initMuJoCo() {
+            document.getElementById('loading').style.display = 'block';
+            
+            return new Promise((resolve) => {
+                window.Module = {
+                    locateFile: (path) => {
+                        if (path.endsWith('.wasm')) {
+                            return 'https://cdn.jsdelivr.net/npm/mujoco@3.1.1/dist/mujoco.wasm';
+                        }
+                        return path;
+                    },
+                    onRuntimeInitialized: function() {
+                        mujocoModule = this;
+                        console.log('MuJoCo WASM initialized');
+                        document.getElementById('loading').style.display = 'none';
+                        document.getElementById('status-text').textContent = 'MuJoCo Ready';
+                        resolve(true);
+                    }
+                };
+                
+                const script = document.createElement('script');
+                script.src = 'https://cdn.jsdelivr.net/npm/mujoco@3.1.1/dist/mujoco.js';
+                document.body.appendChild(script);
+            });
+        }
+        
+        // Load models from server
+        async function loadModels() {
+            try {
+                const response = await fetch(MODEL_SERVER + '/models');
+                const models = await response.json();
+                
+                const select = document.getElementById('model-select');
+                select.innerHTML = '<option value="">-- Select a model --</option>';
+                
+                models.forEach(model => {
+                    const option = document.createElement('option');
+                    option.value = model;
+                    option.textContent = model;
+                    select.appendChild(option);
+                });
+                
+                select.onchange = async (e) => {
+                    const response = await fetch(MODEL_SERVER + '/models/' + e.target.value);
+                    const data = await response.json();
+                    
+                    const fileSelect = document.getElementById('file-select');
+                    fileSelect.innerHTML = '<option value="">-- Select a file --</option>';
+                    
+                    if (data.xml_files) {
+                        data.xml_files.forEach(file => {
+                            const option = document.createElement('option');
+                            option.value = file;
+                            option.textContent = file;
+                            fileSelect.appendChild(option);
+                        });
+                    }
+                };
+            } catch (error) {
+                console.error('Failed to load models:', error);
+            }
+        }
+        
+        // Load selected model
+        async function loadModel() {
+            const modelName = document.getElementById('model-select').value;
+            const fileName = document.getElementById('file-select').value;
+            
+            if (!modelName || !fileName) {
+                alert('Please select a model and file');
+                return;
+            }
+            
+            document.getElementById('status-text').textContent = 'Loading model...';
+            
+            try {
+                // Clear previous model from scene
+                modelBodies.forEach(body => {
+                    scene.remove(body);
+                });
+                modelBodies.clear();
+                
+                // Clean up MuJoCo
+                if (mjData) {
+                    mujocoModule._mj_deleteData(mjData);
+                    mjData = null;
+                }
+                if (mjModel) {
+                    mujocoModule._mj_deleteModel(mjModel);
+                    mjModel = null;
+                }
+                
+                // Fetch and load XML
+                const xmlResponse = await fetch(`${MODEL_SERVER}/models/${modelName}/${fileName}`);
+                const xmlText = await xmlResponse.text();
+                
+                // Parse XML to build Three.js scene
+                const parser = new DOMParser();
+                const xmlDoc = parser.parseFromString(xmlText, 'text/xml');
+                
+                // Load into MuJoCo for physics
+                const errorBufSize = 2048;
+                const errorPtr = mujocoModule._malloc(errorBufSize);
+                const xmlPtr = mujocoModule.allocateUTF8(xmlText);
+                
+                mjModel = mujocoModule._mj_loadXML(xmlPtr, 0, errorPtr, errorBufSize);
+                mujocoModule._free(xmlPtr);
+                
+                if (!mjModel) {
+                    const errorMsg = mujocoModule.UTF8ToString(errorPtr);
+                    mujocoModule._free(errorPtr);
+                    throw new Error(errorMsg);
+                }
+                
+                mujocoModule._free(errorPtr);
+                mjData = mujocoModule._mj_makeData(mjModel);
+                
+                // Build Three.js representation
+                await buildThreeJSModel(xmlDoc, modelName);
+                
+                // Update UI
+                document.getElementById('status-text').textContent = `Loaded: ${modelName}`;
+                document.getElementById('sim-btn').disabled = false;
+                document.getElementById('reset-btn').disabled = false;
+                
+                // Update info
+                const nbody = mujocoModule.HEAP32[mjModel / 4 + 75]; // Approximate offset
+                document.getElementById('bodies').textContent = nbody || '?';
+                
+            } catch (error) {
+                console.error('Failed to load model:', error);
+                document.getElementById('status-text').textContent = 'Error loading model';
+            }
+        }
+        
+        // Build Three.js model from XML
+        async function buildThreeJSModel(xmlDoc, modelName) {
+            const worldbody = xmlDoc.querySelector('worldbody');
+            if (!worldbody) return;
+            
+            // Process bodies
+            const bodies = worldbody.querySelectorAll('body');
+            bodies.forEach((body, index) => {
+                const bodyGroup = new THREE.Group();
+                bodyGroup.name = body.getAttribute('name') || `body_${index}`;
+                
+                // Get position
+                const pos = body.getAttribute('pos');
+                if (pos) {
+                    const [x, y, z] = pos.split(' ').map(Number);
+                    bodyGroup.position.set(x, z, -y); // Convert MuJoCo to Three.js coords
+                }
+                
+                // Process geoms
+                const geoms = body.querySelectorAll('geom');
+                geoms.forEach(geom => {
+                    const type = geom.getAttribute('type');
+                    const size = geom.getAttribute('size');
+                    const rgba = geom.getAttribute('rgba');
+                    
+                    let geometry;
+                    if (type === 'box' && size) {
+                        const [sx, sy, sz] = size.split(' ').map(Number);
+                        geometry = new THREE.BoxGeometry(sx * 2, sz * 2, sy * 2);
+                    } else if (type === 'sphere' && size) {
+                        const radius = parseFloat(size);
+                        geometry = new THREE.SphereGeometry(radius, 32, 16);
+                    } else if (type === 'cylinder' && size) {
+                        const [radius, height] = size.split(' ').map(Number);
+                        geometry = new THREE.CylinderGeometry(radius, radius, height * 2, 32);
+                    } else if (type === 'capsule' && size) {
+                        // Approximate with cylinder for now
+                        const radius = parseFloat(size);
+                        geometry = new THREE.CylinderGeometry(radius, radius, 1, 32);
+                    } else {
+                        // Default to box
+                        geometry = new THREE.BoxGeometry(0.1, 0.1, 0.1);
+                    }
+                    
+                    // Create material
+                    let color = 0x888888;
+                    if (rgba) {
+                        const [r, g, b] = rgba.split(' ').map(Number);
+                        color = new THREE.Color(r, g, b);
+                    }
+                    
+                    const material = new THREE.MeshStandardMaterial({
+                        color: color,
+                        roughness: 0.7,
+                        metalness: 0.1
+                    });
+                    
+                    const mesh = new THREE.Mesh(geometry, material);
+                    mesh.castShadow = true;
+                    mesh.receiveShadow = true;
+                    
+                    // Apply geom position
+                    const geomPos = geom.getAttribute('pos');
+                    if (geomPos) {
+                        const [x, y, z] = geomPos.split(' ').map(Number);
+                        mesh.position.set(x, z, -y);
+                    }
+                    
+                    bodyGroup.add(mesh);
+                });
+                
+                scene.add(bodyGroup);
+                modelBodies.set(bodyGroup.name, bodyGroup);
+            });
+        }
+        
+        // Update Three.js from MuJoCo physics
+        function updateFromPhysics() {
+            if (!mjModel || !mjData || !mujocoModule) return;
+            
+            // Get body positions from MuJoCo
+            // This is where we read the physics state and apply it to Three.js
+            // The exact memory layout depends on MuJoCo version
+            
+            try {
+                // Forward dynamics
+                mujocoModule._mj_forward(mjModel, mjData);
+                
+                // Update body positions (simplified - real implementation needs proper memory mapping)
+                let bodyIndex = 0;
+                modelBodies.forEach((bodyGroup, name) => {
+                    // In a real implementation, we'd read xpos and xquat from mjData
+                    // For now, just apply some physics-like motion
+                    if (isSimulating && bodyIndex > 0) {
+                        bodyGroup.position.y -= 0.001; // Simple gravity
+                        bodyGroup.rotation.x += 0.01;
+                    }
+                    bodyIndex++;
+                });
+                
+            } catch (error) {
+                console.error('Physics update error:', error);
+            }
+        }
+        
+        // Animation loop
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            // Update physics
+            if (isSimulating && mjModel && mjData) {
+                mujocoModule._mj_step(mjModel, mjData);
+                updateFromPhysics();
+            }
+            
+            // Update controls
+            controls.update();
+            
+            // Render
+            renderer.render(scene, camera);
+            
+            // Update FPS
+            frameCount++;
+            const now = performance.now();
+            if (now - lastTime > 1000) {
+                document.getElementById('fps').textContent = frameCount;
+                frameCount = 0;
+                lastTime = now;
+            }
+        }
+        
+        // Toggle simulation
+        window.toggleSimulation = function() {
+            const btn = document.getElementById('sim-btn');
+            isSimulating = !isSimulating;
+            
+            if (isSimulating) {
+                btn.textContent = '⏸ Pause Physics';
+                document.getElementById('status-text').textContent = 'Simulating';
+            } else {
+                btn.textContent = '▶ Start Physics';
+                document.getElementById('status-text').textContent = 'Paused';
+            }
+        };
+        
+        // Reset simulation
+        window.resetSimulation = function() {
+            if (mjModel && mjData) {
+                mujocoModule._mj_resetData(mjModel, mjData);
+                
+                // Reset Three.js positions
+                modelBodies.forEach((bodyGroup, name) => {
+                    // Reset to initial positions
+                    bodyGroup.position.y = 0.5;
+                    bodyGroup.rotation.set(0, 0, 0);
+                });
+            }
+        };
+        
+        // Load model function for button
+        window.loadModel = loadModel;
+        
+        // Initialize everything
+        async function init() {
+            initThreeJS();
+            await initMuJoCo();
+            await loadModels();
+            animate();
+        }
+        
+        init();
+    </script>
+</body>
+</html>

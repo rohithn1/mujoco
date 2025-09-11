@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MuJoCo XML Model Loader</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            overflow: hidden;
+        }
+        
+        #canvas-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+        
+        #control-panel {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            width: 380px;
+            max-height: 85vh;
+            overflow-y: auto;
+            backdrop-filter: blur(10px);
+        }
+        
+        h2 {
+            margin-bottom: 15px;
+            font-size: 20px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        h3 {
+            margin: 15px 0 10px 0;
+            font-size: 16px;
+            color: #a8b2ff;
+        }
+        
+        select {
+            width: 100%;
+            padding: 8px;
+            margin: 10px 0;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid #667eea;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        select option {
+            background: #333;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px 5px 5px 0;
+            font-size: 14px;
+            transition: transform 0.2s;
+        }
+        
+        button:hover:not(:disabled) {
+            transform: scale(1.05);
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .status-box {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        
+        .status-box p {
+            margin: 5px 0;
+            font-size: 13px;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+        }
+        
+        .tree-view {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 5px;
+            padding: 10px;
+            margin: 10px 0;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        
+        .tree-node {
+            margin-left: 20px;
+            cursor: pointer;
+        }
+        
+        .tree-node:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .tree-node.selected {
+            background: rgba(102, 126, 234, 0.3);
+        }
+        
+        #info-panel {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 12px;
+            min-width: 200px;
+        }
+        
+        .slider-container {
+            margin: 10px 0;
+        }
+        
+        .slider-container label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 13px;
+        }
+        
+        input[type="range"] {
+            width: 100%;
+        }
+        
+        .success { color: #4CAF50; }
+        .error { color: #f44336; }
+        .warning { color: #ff9800; }
+    </style>
+</head>
+<body>
+    <div id="canvas-container"></div>
+    
+    <div id="control-panel">
+        <h2>🤖 MuJoCo XML Model Loader</h2>
+        
+        <div class="status-box">
+            <p><strong>Server Status:</strong> <span id="server-status" class="warning">Checking...</span></p>
+            <p><strong>Current Model:</strong> <span id="current-model">None</span></p>
+            <p><strong>Loaded Bodies:</strong> <span id="body-count">0</span></p>
+        </div>
+        
+        <h3>Select Model</h3>
+        <select id="model-select">
+            <option value="">-- Loading models... --</option>
+        </select>
+        
+        <h3>Select File</h3>
+        <select id="file-select">
+            <option value="">-- Select a file --</option>
+        </select>
+        
+        <button onclick="loadSelectedModel()" id="load-btn">Load Model</button>
+        <button onclick="refreshModels()">Refresh List</button>
+        <button onclick="toggleSimulation()" id="simulate-btn" disabled>▶ Simulate</button>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress" style="width: 0%">0%</div>
+        </div>
+        
+        <h3>View Controls</h3>
+        <button onclick="resetCamera()">Reset Camera</button>
+        <button onclick="toggleWireframe()">Wireframe</button>
+        <button onclick="toggleAxes()">Axes</button>
+        <button onclick="toggleJoints()">Show Joints</button>
+        <button onclick="clearScene()">Clear Scene</button>
+        
+        <div class="slider-container">
+            <label>Scale: <span id="scale-value">1</span></label>
+            <input type="range" id="scale-slider" min="0.1" max="10" step="0.1" value="1" 
+                   oninput="updateScale(this.value)">
+        </div>
+        
+        <h3>Model Structure</h3>
+        <div class="tree-view" id="model-tree">
+            <p style="color: #888; text-align: center;">No model loaded</p>
+        </div>
+    </div>
+    
+    <div id="info-panel">
+        <h3 style="margin-top: 0; color: #667eea;">Statistics</h3>
+        <p>FPS: <span id="fps">0</span></p>
+        <p>Bodies: <span id="total-bodies">0</span></p>
+        <p>Meshes: <span id="total-meshes">0</span></p>
+        <h3 style="margin-top: 10px; color: #667eea;">Controls</h3>
+        <p>🖱️ Left: Rotate</p>
+        <p>🖱️ Right: Pan</p>
+        <p>🖱️ Scroll: Zoom</p>
+    </div>
+
+    <!-- Three.js and loaders -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/STLLoader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/OBJLoader.js"></script>
+    
+    <!-- MuJoCo WebAssembly -->
+    <script src="mujoco.js"></script>
+    
+    <script>
+        // Configuration
+        const MODEL_SERVER = 'http://localhost:8001';
+        
+        // Global variables
+        let scene, camera, renderer, controls;
+        let modelGroup;
+        let stlLoader, objLoader;
+        let frameCount = 0;
+        let fpsTime = performance.now();
+        let wireframeMode = false;
+        let axesHelper;
+        let showJoints = false;
+        let jointHelpers = [];
+        let modelStructure = {};
+        
+        // MuJoCo simulation variables
+        let mujocoModule = null;
+        let mjModel = null;
+        let mjData = null;
+        let currentXMLText = null;
+        let isSimulating = false;
+        let isPaused = true; // Start paused
+        let simulationLoop = null;
+        let bodyNameToMesh = new Map(); // Map body names to Three.js meshes
+        let bodyNameToIndex = new Map(); // Map body names to MuJoCo body indices
+        let meshCache = {};
+        
+        // Initialize Three.js
+        function initThreeJS() {
+            const container = document.getElementById('canvas-container');
+            
+            // Scene
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x87CEEB);
+            scene.fog = new THREE.Fog(0x87CEEB, 10, 100);
+            
+            // Camera
+            camera = new THREE.PerspectiveCamera(
+                60,
+                window.innerWidth / window.innerHeight,
+                0.001,
+                1000
+            );
+            camera.position.set(2, 1.5, 3);
+            
+            // Renderer
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.setPixelRatio(window.devicePixelRatio);
+            container.appendChild(renderer.domElement);
+            
+            // Controls
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            controls.minDistance = 0.1;
+            controls.maxDistance = 20;
+            controls.target.set(0, 0.8, 0);
+            
+            // Loaders
+            stlLoader = new THREE.STLLoader();
+            objLoader = new THREE.OBJLoader();
+            
+            // Lights
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+            scene.add(ambientLight);
+            
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.5);
+            directionalLight.position.set(5, 10, 5);
+            directionalLight.castShadow = true;
+            directionalLight.shadow.camera.near = 0.1;
+            directionalLight.shadow.camera.far = 50;
+            directionalLight.shadow.mapSize.width = 2048;
+            directionalLight.shadow.mapSize.height = 2048;
+            scene.add(directionalLight);
+            
+            const directionalLight2 = new THREE.DirectionalLight(0xffffff, 0.3);
+            directionalLight2.position.set(-5, 5, -5);
+            scene.add(directionalLight2);
+            
+            // Ground
+            const groundGeometry = new THREE.PlaneGeometry(10, 10);
+            const groundMaterial = new THREE.MeshPhongMaterial({
+                color: 0xcccccc,
+                side: THREE.DoubleSide
+            });
+            const ground = new THREE.Mesh(groundGeometry, groundMaterial);
+            ground.rotation.x = -Math.PI / 2;
+            ground.receiveShadow = true;
+            scene.add(ground);
+            
+            // Grid
+            const gridHelper = new THREE.GridHelper(10, 20, 0x444444, 0x888888);
+            scene.add(gridHelper);
+            
+            // Axes
+            axesHelper = new THREE.AxesHelper(1);
+            scene.add(axesHelper);
+            
+            // Model group
+            modelGroup = new THREE.Group();
+            scene.add(modelGroup);
+            
+            // Handle resize
+            window.addEventListener('resize', onWindowResize);
+        }
+        
+        // Parse XML and build model structure
+        async function parseModelXML(modelName, fileName) {
+            try {
+                const xmlUrl = MODEL_SERVER + '/models/' + modelName + '/' + fileName;
+                console.log(`Loading: ${xmlUrl}`);
+                
+                const xmlResponse = await fetch(xmlUrl);
+                if (!xmlResponse.ok) {
+                    throw new Error(`Failed to load ${fileName}: ${xmlResponse.status}`);
+                }
+                
+                const xmlText = await xmlResponse.text();
+                currentXMLText = xmlText; // Store for simulation
+                return await parseXMLContent(xmlText, modelName);
+            } catch (error) {
+                console.error('Failed to parse model XML:', error);
+                throw error;
+            }
+        }
+        
+        // Parse XML content and extract structure
+        function parseXMLContent(xmlText, modelName) {
+            const parser = new DOMParser();
+            const xmlDoc = parser.parseFromString(xmlText, 'text/xml');
+            
+            const structure = {
+                meshes: {},
+                bodies: [],
+                worldbody: null,
+                compiler: {
+                    angle: 'degree',  // default is degree
+                    eulerseq: 'xyz'   // default euler sequence
+                }
+            };
+            
+            // Parse compiler settings
+            const compiler = xmlDoc.querySelector('compiler');
+            if (compiler) {
+                structure.compiler.angle = compiler.getAttribute('angle') || 'degree';
+                structure.compiler.eulerseq = compiler.getAttribute('eulerseq') || 'xyz';
+            }
+            
+        // Parse asset meshes
+        const assets = xmlDoc.querySelector('asset');
+        if (assets) {
+            const meshes = assets.querySelectorAll('mesh');
+            meshes.forEach(mesh => {
+                const name = mesh.getAttribute('name') || mesh.getAttribute('file').replace(/\.[^/.]+$/, '');
+                const file = mesh.getAttribute('file');
+                const scaleAttr = mesh.getAttribute('scale');
+                let scale = null;
+                if (scaleAttr) {
+                    const parts = scaleAttr.trim().split(/\s+/).map(parseFloat);
+                    scale = { x: parts[0] || 1, y: parts[1] || 1, z: parts[2] || 1 };
+                }
+                structure.meshes[name] = { file: file, scale: scale };
+            });
+        }
+            
+            // Parse worldbody hierarchy
+            const worldbody = xmlDoc.querySelector('worldbody');
+            if (worldbody) {
+                structure.worldbody = parseBody(worldbody.querySelector('body'), structure.compiler);
+            }
+            
+            return structure;
+        }
+        
+        // Parse body element recursively
+        function parseBody(bodyElement, compiler = {angle: 'degree', eulerseq: 'xyz'}) {
+            if (!bodyElement) return null;
+            
+            const body = {
+                name: bodyElement.getAttribute('name'),
+                pos: parseVector(bodyElement.getAttribute('pos') || '0 0 0'),
+                quat: null,
+                euler: { x: 0, y: 0, z: 0 },
+                geoms: [],
+                children: []
+            };
+            
+            // Parse orientation - MuJoCo supports multiple formats
+            // Priority: quat > axisangle > euler > xyaxes > zaxis
+            if (bodyElement.hasAttribute('quat')) {
+                body.quat = parseQuat(bodyElement.getAttribute('quat'));
+            } else if (bodyElement.hasAttribute('axisangle')) {
+                // Convert axis-angle to quaternion
+                const parts = bodyElement.getAttribute('axisangle').trim().split(/\s+/).map(parseFloat);
+                if (parts.length === 4) {
+                    const axis = new THREE.Vector3(parts[0], parts[1], parts[2]).normalize();
+                    const angle = compiler.angle === 'radian' ? parts[3] : parts[3] * Math.PI / 180;
+                    body.quat = new THREE.Quaternion().setFromAxisAngle(axis, angle);
+                }
+            } else if (bodyElement.hasAttribute('euler')) {
+                const eulerStr = bodyElement.getAttribute('euler');
+                const parts = eulerStr.trim().split(/\s+/).map(parseFloat);
+                const toRad = compiler.angle === 'radian' ? 1 : Math.PI / 180;
+                body.euler = {
+                    x: (parts[0] || 0) * toRad,
+                    y: (parts[1] || 0) * toRad,
+                    z: (parts[2] || 0) * toRad
+                };
+            } else if (bodyElement.hasAttribute('xyaxes')) {
+                // xyaxes specifies the first two axes of the body frame (should be orthonormal)
+                const parts = bodyElement.getAttribute('xyaxes').trim().split(/\s+/).map(parseFloat);
+                if (parts.length === 6) {
+                    // The input vectors should already be orthonormal in MuJoCo
+                    const xAxis = new THREE.Vector3(parts[0], parts[1], parts[2]);
+                    const yAxis = new THREE.Vector3(parts[3], parts[4], parts[5]);
+                    
+                    // Compute z-axis as cross product to complete the frame
+                    const zAxis = new THREE.Vector3().crossVectors(xAxis, yAxis);
+                    
+                    // Create rotation matrix from axes
+                    const matrix = new THREE.Matrix4();
+                    matrix.makeBasis(xAxis, yAxis, zAxis);
+                    body.quat = new THREE.Quaternion().setFromRotationMatrix(matrix);
+                    
+                    console.log(`  xyaxes for ${bodyElement.getAttribute('name')}: x=${xAxis.toArray()}, y=${yAxis.toArray()}, z=${zAxis.toArray()}`);
+                }
+            } else if (bodyElement.hasAttribute('zaxis')) {
+                // zaxis specifies the z-axis of the body frame
+                const parts = bodyElement.getAttribute('zaxis').trim().split(/\s+/).map(parseFloat);
+                if (parts.length === 3) {
+                    const zAxis = new THREE.Vector3(parts[0], parts[1], parts[2]).normalize();
+                    const up = Math.abs(zAxis.y) < 0.999 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0);
+                    const xAxis = new THREE.Vector3().crossVectors(up, zAxis).normalize();
+                    const yAxis = new THREE.Vector3().crossVectors(zAxis, xAxis).normalize();
+                    
+                    const matrix = new THREE.Matrix4();
+                    matrix.makeBasis(xAxis, yAxis, zAxis);
+                    body.quat = new THREE.Quaternion().setFromRotationMatrix(matrix);
+                }
+            }
+            
+            // Parse geoms (visual elements)
+            const geoms = bodyElement.querySelectorAll(':scope > geom');
+            geoms.forEach(geom => {
+                const mesh = geom.getAttribute('mesh');
+                const type = geom.getAttribute('type');
+                // Only process mesh geoms for visualization
+                if (mesh || type === 'mesh') {
+                    const eulerStr = geom.getAttribute('euler');
+                    let euler = { x: 0, y: 0, z: 0 };
+                    if (eulerStr) {
+                        // Convert to radians if needed
+                        const parts = eulerStr.trim().split(/\s+/).map(parseFloat);
+                        const toRad = compiler.angle === 'radian' ? 1 : Math.PI / 180;
+                        euler = {
+                            x: (parts[0] || 0) * toRad,
+                            y: (parts[1] || 0) * toRad,
+                            z: (parts[2] || 0) * toRad
+                        };
+                    }
+                    body.geoms.push({
+                        mesh: mesh,
+                        pos: parseVector(geom.getAttribute('pos') || '0 0 0'),
+                        quat: parseQuat(geom.getAttribute('quat')),
+                        euler: euler
+                    });
+                }
+            });
+            
+            // Parse child bodies
+            const childBodies = bodyElement.querySelectorAll(':scope > body');
+            childBodies.forEach(child => {
+                const childBody = parseBody(child, compiler);
+                if (childBody) {
+                    body.children.push(childBody);
+                }
+            });
+            
+            return body;
+        }
+        
+        // Parse vector string
+        function parseVector(str) {
+            const parts = str.trim().split(/\s+/).map(parseFloat);
+            return {
+                x: parts[0] || 0,
+                y: parts[1] || 0,
+                z: parts[2] || 0
+            };
+        }
+        
+        // Parse quaternion string
+        function parseQuat(str) {
+            if (!str) return null;
+            const parts = str.trim().split(/\s+/).map(parseFloat);
+            return new THREE.Quaternion(parts[1], parts[2], parts[3], parts[0]); // w,x,y,z -> x,y,z,w
+        }
+        
+        // Load mesh file
+        async function loadMeshFile(modelName, filename) {
+            const cacheKey = `${modelName}/${filename}`;
+            if (meshCache[cacheKey]) {
+                return meshCache[cacheKey].clone();
+            }
+            
+            // Ensure the filename has an extension
+            if (!filename.includes('.')) {
+                // Try common extensions
+                const extensions = ['.STL', '.stl', '.obj', '.OBJ'];
+                for (const ext of extensions) {
+                    try {
+                        const testUrl = MODEL_SERVER + '/models/' + modelName + '/assets/' + filename + ext;
+                        const response = await fetch(testUrl, { method: 'HEAD' });
+                        if (response.ok) {
+                            filename = filename + ext;
+                            break;
+                        }
+                    } catch (e) {
+                        // Continue to next extension
+                    }
+                }
+            }
+            
+            const url = MODEL_SERVER + '/models/' + modelName + '/assets/' + filename;
+            const ext = filename.split('.').pop().toLowerCase();
+            
+            return new Promise((resolve, reject) => {
+                if (ext === 'stl') {
+                    stlLoader.load(
+                        url,
+                        (geometry) => {
+                            geometry.computeBoundingBox();
+                            geometry.computeVertexNormals();
+                            
+                            const material = new THREE.MeshPhongMaterial({
+                                color: new THREE.Color(0.6, 0.6, 0.6),
+                                specular: 0x222222,
+                                shininess: 100,
+                                side: THREE.DoubleSide
+                            });
+                            
+                            const mesh = new THREE.Mesh(geometry, material);
+                            mesh.castShadow = true;
+                            mesh.receiveShadow = true;
+                            
+                            // Check the size of the geometry to determine if we need scaling
+                            geometry.computeBoundingBox();
+                            const box = geometry.boundingBox;
+                            const size = new THREE.Vector3();
+                            box.getSize(size);
+                            const maxDim = Math.max(size.x, size.y, size.z);
+                            
+                            // If max dimension > 100, assume it's in mm and scale down
+                            if (maxDim > 100) {
+                                mesh.scale.set(0.001, 0.001, 0.001);
+                            }
+                            
+                            meshCache[cacheKey] = mesh;
+                            resolve(mesh.clone());
+                        },
+                        null,
+                        reject
+                    );
+                } else if (ext === 'obj') {
+                    objLoader.load(
+                        url,
+                        (object) => {
+                            object.traverse((child) => {
+                                if (child.isMesh) {
+                                    child.material = new THREE.MeshPhongMaterial({
+                                        color: new THREE.Color(0.6, 0.6, 0.6),
+                                        specular: 0x222222,
+                                        shininess: 100,
+                                        side: THREE.DoubleSide
+                                    });
+                                    child.castShadow = true;
+                                    child.receiveShadow = true;
+                            }
+                        });
+                        
+                        // Don't scale OBJ files - they're usually already in meters
+                            
+                            meshCache[cacheKey] = object;
+                            resolve(object.clone());
+                        },
+                        null,
+                        reject
+                    );
+                }
+            });
+        }
+        
+        // Build 3D model from structure
+        async function buildModel(modelName, structure) {
+            clearScene();
+            
+            if (!structure.worldbody) {
+                console.error('No worldbody found in model');
+                return;
+            }
+            
+            const rootBody = await buildBody(modelName, structure.worldbody, structure.meshes, structure.compiler);
+            if (rootBody) {
+                // Rotate the entire model 90 degrees around X axis to stand upright
+                rootBody.rotation.x = -Math.PI / 2;
+                modelGroup.add(rootBody);
+            }
+            
+            updateModelTree(structure.worldbody);
+            updateStats();
+            fitCameraToScene();
+            
+            // Initialize MuJoCo simulation in paused state (don't fail if MuJoCo unavailable)
+            try {
+                await initializeSimulation();
+            } catch (error) {
+                console.warn('Could not initialize MuJoCo simulation:', error);
+            }
+        }
+        
+        // Build body recursively
+        async function buildBody(modelName, bodyDef, meshMap, compiler = {angle: 'degree', eulerseq: 'xyz'}, parentTransform = new THREE.Matrix4()) {
+            const bodyGroup = new THREE.Group();
+            bodyGroup.name = bodyDef.name;
+            
+            // Register this body group for simulation updates
+            if (bodyDef.name) {
+                bodyNameToMesh.set(bodyDef.name, bodyGroup);
+            }
+            
+            // Apply body transformation
+            bodyGroup.position.set(bodyDef.pos.x, bodyDef.pos.y, bodyDef.pos.z);
+            
+            console.log(`Building body: ${bodyDef.name} at position:`, bodyDef.pos, 'quat:', bodyDef.quat);
+            
+            if (bodyDef.quat) {
+                bodyGroup.quaternion.copy(bodyDef.quat);
+                console.log(`  Applied quaternion to ${bodyDef.name}`);
+            } else if (bodyDef.euler.x !== 0 || bodyDef.euler.y !== 0 || bodyDef.euler.z !== 0) {
+                // Apply euler angles based on the euler sequence
+                const order = compiler.eulerseq ? compiler.eulerseq.toUpperCase() : 'XYZ';
+                const euler = new THREE.Euler(bodyDef.euler.x, bodyDef.euler.y, bodyDef.euler.z, order);
+                bodyGroup.setRotationFromEuler(euler);
+            }
+            
+            // Load geoms (meshes)
+            for (const geom of bodyDef.geoms) {
+                const meshDef = meshMap[geom.mesh];
+                if (meshDef) {
+                    try {
+                        const meshFile = typeof meshDef === 'string' ? meshDef : meshDef.file;
+                        const meshScale = typeof meshDef === 'object' ? meshDef.scale : null;
+                        
+                        const mesh = await loadMeshFile(modelName, meshFile);
+                        
+                        // Apply mesh scale from asset definition
+                        if (meshScale) {
+                            mesh.scale.multiply(new THREE.Vector3(meshScale.x, meshScale.y, meshScale.z));
+                        }
+                        
+                        // Apply geom transformation
+                        mesh.position.set(geom.pos.x, geom.pos.y, geom.pos.z);
+                        if (geom.quat) {
+                            mesh.quaternion.copy(geom.quat);
+                        } else if (geom.euler.x !== 0 || geom.euler.y !== 0 || geom.euler.z !== 0) {
+                            const order = compiler.eulerseq ? compiler.eulerseq.toUpperCase() : 'XYZ';
+                            const euler = new THREE.Euler(geom.euler.x, geom.euler.y, geom.euler.z, order);
+                            mesh.setRotationFromEuler(euler);
+                        }
+                        
+                        bodyGroup.add(mesh);
+                    } catch (error) {
+                        console.error(`Failed to load mesh ${geom.mesh}:`, error);
+                    }
+                }
+            }
+            
+            // Add joint visualization
+            if (showJoints && bodyDef.name) {
+                const jointSphere = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.01, 8, 8),
+                    new THREE.MeshBasicMaterial({ color: 0xff0000 })
+                );
+                jointSphere.name = 'joint_' + bodyDef.name;
+                bodyGroup.add(jointSphere);
+                jointHelpers.push(jointSphere);
+            }
+            
+            // Build child bodies
+            for (const child of bodyDef.children) {
+                const childBody = await buildBody(modelName, child, meshMap, compiler, parentTransform);
+                if (childBody) {
+                    bodyGroup.add(childBody);
+                }
+            }
+            
+            return bodyGroup;
+        }
+        
+        // Update model tree view
+        function updateModelTree(body, level = 0) {
+            const treeDiv = document.getElementById('model-tree');
+            if (level === 0) {
+                treeDiv.innerHTML = '';
+            }
+            
+            const indent = '  '.repeat(level);
+            const node = document.createElement('div');
+            node.className = 'tree-node';
+            node.textContent = `${indent}📦 ${body.name}`;
+            node.onclick = () => highlightBody(body.name);
+            treeDiv.appendChild(node);
+            
+            for (const child of body.children) {
+                updateModelTree(child, level + 1);
+            }
+        }
+        
+        // Highlight selected body
+        function highlightBody(name) {
+            modelGroup.traverse((child) => {
+                if (child.name === name) {
+                    // Flash the body
+                    const original = child.visible;
+                    child.visible = false;
+                    setTimeout(() => { child.visible = original; }, 100);
+                    setTimeout(() => { child.visible = false; }, 200);
+                    setTimeout(() => { child.visible = original; }, 300);
+                }
+            });
+        }
+        
+        // Load selected model
+        async function loadSelectedModel() {
+            const modelName = document.getElementById('model-select').value;
+            const fileName = document.getElementById('file-select').value;
+            
+            if (!modelName) {
+                alert('Please select a model');
+                return;
+            }
+            
+            if (!fileName) {
+                alert('Please select a file');
+                return;
+            }
+            
+            document.getElementById('load-btn').disabled = true;
+            document.getElementById('current-model').textContent = `${modelName} (${fileName})`;
+            document.getElementById('progress').style.width = '0%';
+            
+            try {
+                // Parse XML structure
+                document.getElementById('progress').style.width = '20%';
+                document.getElementById('progress').textContent = 'Parsing XML...';
+                const structure = await parseModelXML(modelName, fileName);
+                
+                // Build 3D model
+                document.getElementById('progress').style.width = '50%';
+                document.getElementById('progress').textContent = 'Loading meshes...';
+                await buildModel(modelName, structure);
+                
+                document.getElementById('progress').style.width = '100%';
+                document.getElementById('progress').textContent = 'Complete!';
+                
+            } catch (error) {
+                console.error('Failed to load model:', error);
+                alert('Failed to load model: ' + error.message);
+            } finally {
+                document.getElementById('load-btn').disabled = false;
+            }
+        }
+        
+        // Clear scene
+        function clearScene() {
+            // Stop simulation completely
+            stopSimulation();
+            
+            // Clear body mappings
+            bodyNameToMesh.clear();
+            bodyNameToIndex.clear();
+            
+            while (modelGroup.children.length > 0) {
+                const child = modelGroup.children[0];
+                if (child.geometry) child.geometry.dispose();
+                if (child.material) {
+                    if (Array.isArray(child.material)) {
+                        child.material.forEach(m => m.dispose());
+                    } else {
+                        child.material.dispose();
+                    }
+                }
+                modelGroup.remove(child);
+            }
+            
+            jointHelpers = [];
+            document.getElementById('body-count').textContent = '0';
+            document.getElementById('total-bodies').textContent = '0';
+            document.getElementById('total-meshes').textContent = '0';
+            document.getElementById('model-tree').innerHTML = '<p style="color: #888; text-align: center;">No model loaded</p>';
+        }
+        
+        // Update statistics
+        function updateStats() {
+            let bodies = 0;
+            let meshes = 0;
+            
+            modelGroup.traverse((child) => {
+                if (child.type === 'Group') bodies++;
+                if (child.type === 'Mesh') meshes++;
+            });
+            
+            document.getElementById('body-count').textContent = bodies;
+            document.getElementById('total-bodies').textContent = bodies;
+            document.getElementById('total-meshes').textContent = meshes;
+        }
+        
+        // Fit camera to scene
+        function fitCameraToScene() {
+            if (modelGroup.children.length === 0) return;
+            
+            const box = new THREE.Box3().setFromObject(modelGroup);
+            const center = box.getCenter(new THREE.Vector3());
+            const size = box.getSize(new THREE.Vector3());
+            
+            // Position model so it sits on the ground plane
+            const lowestPoint = box.min.y;
+            if (lowestPoint < 0) {
+                modelGroup.position.y = -lowestPoint;
+            }
+            
+            // Recalculate after positioning
+            box.setFromObject(modelGroup);
+            center.copy(box.getCenter(new THREE.Vector3()));
+            
+            const maxDim = Math.max(size.x, size.y, size.z);
+            const fov = camera.fov * (Math.PI / 180);
+            const cameraZ = Math.abs(maxDim / 2 / Math.tan(fov / 2)) * 2;
+            
+            camera.position.set(center.x + cameraZ * 0.7, center.y + cameraZ * 0.5, center.z + cameraZ);
+            controls.target.copy(center);
+            controls.update();
+        }
+        
+        // Control functions
+        function updateScale(value) {
+            document.getElementById('scale-value').textContent = value;
+            if (modelGroup) {
+                modelGroup.scale.set(value, value, value);
+            }
+        }
+        
+        function toggleWireframe() {
+            wireframeMode = !wireframeMode;
+            modelGroup.traverse((child) => {
+                if (child.material) {
+                    child.material.wireframe = wireframeMode;
+                }
+            });
+        }
+        
+        function toggleAxes() {
+            axesHelper.visible = !axesHelper.visible;
+        }
+        
+        function toggleJoints() {
+            showJoints = !showJoints;
+            jointHelpers.forEach(helper => {
+                helper.visible = showJoints;
+            });
+        }
+        
+        function resetCamera() {
+            fitCameraToScene();
+        }
+        
+        function refreshModels() {
+            loadAvailableModels();
+        }
+        
+        // Check server and load models
+        async function checkServer() {
+            try {
+                const response = await fetch(MODEL_SERVER + '/api/models');
+                if (response.ok) {
+                    document.getElementById('server-status').textContent = 'Connected';
+                    document.getElementById('server-status').className = 'success';
+                    return true;
+                }
+            } catch (error) {
+                document.getElementById('server-status').textContent = 'Not connected';
+                document.getElementById('server-status').className = 'error';
+                return false;
+            }
+        }
+        
+        // Load available models
+        async function loadAvailableModels() {
+            const select = document.getElementById('model-select');
+            
+            try {
+                const response = await fetch(MODEL_SERVER + "/api/models");
+                const models = await response.json();
+                
+                select.innerHTML = '<option value="">-- Select a model --</option>';
+                
+                models.forEach(model => {
+                    const option = document.createElement('option');
+                    option.value = model.name;
+                    option.textContent = model.name;
+                    select.appendChild(option);
+                });
+                
+            } catch (error) {
+                console.error('Failed to load models:', error);
+                select.innerHTML = '<option value="">Failed to load models</option>';
+            }
+        }
+        
+        // Load available files for selected model
+        async function loadAvailableFiles(modelName) {
+            const select = document.getElementById('file-select');
+            select.innerHTML = '<option value="">-- Loading files... --</option>';
+            
+            if (!modelName) {
+                select.innerHTML = '<option value="">-- Select a model first --</option>';
+                return;
+            }
+            
+            try {
+                // Get actual XML files from the server
+                const response = await fetch(MODEL_SERVER + '/api/xml-files?model=' + modelName);
+                let xmlFiles = await response.json();
+                
+                // Filter out scene.xml and scene_*.xml files
+                xmlFiles = xmlFiles.filter(file => {
+                    const name = file.name.toLowerCase();
+                    return !name.startsWith('scene') && !name.includes('_scene');
+                });
+                
+                select.innerHTML = '<option value="">-- Select a file --</option>';
+                
+                if (xmlFiles.length === 0) {
+                    select.innerHTML = '<option value="">No model files found</option>';
+                } else {
+                    xmlFiles.forEach(file => {
+                        const option = document.createElement('option');
+                        option.value = file.name;
+                        option.textContent = file.displayName;
+                        select.appendChild(option);
+                    });
+                }
+                
+            } catch (error) {
+                console.error('Failed to load files:', error);
+                select.innerHTML = '<option value="">Failed to load files</option>';
+            }
+        }
+        
+        // Window resize
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+        
+        // Animation loop
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            // Update FPS
+            frameCount++;
+            const currentTime = performance.now();
+            if (currentTime - fpsTime >= 1000) {
+                document.getElementById('fps').textContent = frameCount;
+                frameCount = 0;
+                fpsTime = currentTime;
+            }
+            
+            controls.update();
+            renderer.render(scene, camera);
+        }
+        
+        // Initialize MuJoCo module
+        async function initMuJoCo() {
+            if (mujocoModule) return true; // Already initialized
+            
+            try {
+                // First check if Module exists (non-modularized build)
+                if (typeof Module !== 'undefined') {
+                    console.log('Found global Module, checking if MuJoCo is ready...');
+                    
+                    // Wait for the module to be ready
+                    if (!Module.calledRun) {
+                        console.log('Waiting for Module to initialize...');
+                        await new Promise((resolve) => {
+                            const originalOnRuntimeInitialized = Module.onRuntimeInitialized;
+                            Module.onRuntimeInitialized = function() {
+                                if (originalOnRuntimeInitialized) originalOnRuntimeInitialized();
+                                resolve();
+                            };
+                            
+                            // Timeout after 5 seconds
+                            setTimeout(() => resolve(), 5000);
+                        });
+                    }
+                    
+                    mujocoModule = Module;
+                } 
+                // Otherwise check for modularized build
+                else if (typeof MuJoCo !== 'undefined') {
+                    console.log('Found MuJoCo function, initializing modularized build...');
+                    
+                    mujocoModule = await MuJoCo({
+                        onRuntimeInitialized: function() {
+                            console.log('MuJoCo runtime initialized');
+                        },
+                        print: function(text) {
+                            console.log('MuJoCo:', text);
+                        },
+                        printErr: function(text) {
+                            console.error('MuJoCo Error:', text);
+                        }
+                    });
+                } else {
+                    // Wait a bit and check again
+                    console.log('MuJoCo not found, waiting...');
+                    await new Promise(resolve => setTimeout(resolve, 2000));
+                    
+                    if (typeof Module !== 'undefined') {
+                        mujocoModule = Module;
+                    } else {
+                        throw new Error('MuJoCo module not found after waiting');
+                    }
+                }
+                
+                // Verify we have the required functions
+                if (!mujocoModule._mj_loadXML || !mujocoModule._mj_makeData) {
+                    console.error('Available functions:', Object.keys(mujocoModule).filter(k => k.startsWith('_')).slice(0, 20));
+                    throw new Error('MuJoCo module is missing required functions');
+                }
+                
+                console.log('MuJoCo module loaded successfully');
+                console.log('Available MuJoCo functions:', Object.keys(mujocoModule).filter(k => k.startsWith('_mj_')).slice(0, 10));
+                return true;
+            } catch (error) {
+                console.error('Failed to load MuJoCo module:', error);
+                console.warn('MuJoCo simulation will not be available');
+                return false;
+            }
+        }
+        
+        // Toggle simulation play/pause
+        async function toggleSimulation() {
+            const btn = document.getElementById('simulate-btn');
+            
+            if (!mjModel || !mjData) {
+                alert('Please load a model first');
+                return;
+            }
+            
+            if (isPaused) {
+                // Resume/start simulation
+                isPaused = false;
+                btn.textContent = '⏸ Pause';
+                btn.style.background = 'linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%)';
+                
+                // Start the animation loop if not already running
+                if (!isSimulating) {
+                    isSimulating = true;
+                    startSimulationLoop();
+                }
+            } else {
+                // Pause simulation
+                isPaused = true;
+                btn.textContent = '▶ Simulate';
+                btn.style.background = '';
+            }
+        }
+        
+        // Initialize MuJoCo simulation (but don't start stepping)
+        async function initializeSimulation() {
+            if (!currentXMLText) return false;
+
+            // Initialize MuJoCo if not already done
+            if (!mujocoModule) {
+                const success = await initMuJoCo();
+                if (!success || !mujocoModule) {
+                    console.log('MuJoCo not available, simulation disabled');
+                    return false;
+                }
+            }
+
+            try {
+                // Clean up previous simulation
+                if (mjData) {
+                    mujocoModule._mj_deleteData(mjData);
+                    mjData = null;
+                }
+                if (mjModel) {
+                    mujocoModule._mj_deleteModel(mjModel);
+                    mjModel = null;
+                }
+
+                // Encode XML into memory
+                const xmlBytes = new TextEncoder().encode(currentXMLText);
+                const xmlPtr = mujocoModule._malloc(xmlBytes.length + 1);
+                mujocoModule.HEAPU8.set(xmlBytes, xmlPtr);
+                mujocoModule.HEAPU8[xmlPtr + xmlBytes.length] = 0;
+
+                // Error buffer
+                const errorBufSize = 1000;
+                const errorPtr = mujocoModule._malloc(errorBufSize);
+
+                // Get file name from dropdown
+                const fileName = document.getElementById('file-select').value || "model.xml";
+
+                // Allocate filename string in WASM memory
+                const filenamePtr = mujocoModule._malloc(fileName.length + 1);
+                mujocoModule.stringToUTF8(fileName, filenamePtr, fileName.length + 1);
+
+                // Load model (first arg is filenamePtr, NOT xmlPtr)
+                mjModel = mujocoModule._mj_loadXML(filenamePtr, 0, errorPtr, errorBufSize);
+
+                // Free filename buffer
+                mujocoModule._free(filenamePtr);
+
+                if (!mjModel) {
+                    const errorMsg = mujocoModule.UTF8ToString(errorPtr);
+                    console.error('Failed to load MuJoCo model:', errorMsg);
+                    alert('Failed to load model in MuJoCo: ' + errorMsg);
+                    mujocoModule._free(xmlPtr);
+                    mujocoModule._free(errorPtr);
+                    return false;
+                }
+
+                mujocoModule._free(xmlPtr);
+                mujocoModule._free(errorPtr);
+
+                // Create simulation data
+                mjData = mujocoModule._mj_makeData(mjModel);
+                if (!mjData) {
+                    console.error('Failed to create MuJoCo data');
+                    mujocoModule._mj_deleteModel(mjModel);
+                    mjModel = null;
+                    return false;
+                }
+
+                // Reset and map
+                mujocoModule._mj_resetData(mjModel, mjData);
+                buildBodyMapping();
+                updateVisualizationFromSimulation();
+
+                // Enable simulate button
+                const btn = document.getElementById('simulate-btn');
+                btn.disabled = false;
+                btn.textContent = '▶ Simulate';
+
+                console.log(`Simulation initialized for ${fileName} (paused)`);
+                return true;
+
+            } catch (error) {
+                console.error('Error initializing simulation:', error);
+                alert('Error initializing simulation: ' + error.message);
+                return false;
+            }
+        }
+        
+        // Start the simulation loop
+        function startSimulationLoop() {
+            let lastTime = performance.now();
+            
+            simulationLoop = function() {
+                if (!isSimulating) return;
+                
+                const currentTime = performance.now();
+                const dt = (currentTime - lastTime) / 1000.0;
+                lastTime = currentTime;
+                
+                // Only step if not paused
+                if (!isPaused) {
+                    // Step the simulation
+                    stepSimulation(dt);
+                    
+                    // Update visualization
+                    updateVisualizationFromSimulation();
+                }
+                
+                // Continue loop
+                requestAnimationFrame(simulationLoop);
+            };
+            
+            requestAnimationFrame(simulationLoop);
+        }
+        
+        // Step the MuJoCo simulation
+        function stepSimulation(dt) {
+            if (!mjModel || !mjData || !mujocoModule) return;
+            
+            try {
+                // Get model timestep
+                const modelTimestep = mujocoModule.HEAPF64[mjModel / 8 + 5]; // mjModel.opt.timestep offset
+                const nsteps = Math.max(1, Math.floor(dt / modelTimestep));
+                
+                // Step simulation
+                for (let i = 0; i < nsteps; i++) {
+                    mujocoModule._mj_step(mjModel, mjData);
+                }
+            } catch (error) {
+                console.error('Error stepping simulation:', error);
+            }
+        }
+        
+        // Update Three.js visualization from MuJoCo simulation state
+        function updateVisualizationFromSimulation() {
+            if (!mjModel || !mjData || !mujocoModule) return;
+            
+            try {
+                // Get pointers to body positions and quaternions
+                const nbody = mujocoModule.HEAP32[mjModel / 4 + 53]; // mjModel.nbody offset
+                const xposPtr = mujocoModule.HEAP32[mjData / 4 + 10] / 8; // mjData.xpos offset
+                const xquatPtr = mujocoModule.HEAP32[mjData / 4 + 11] / 8; // mjData.xquat offset
+                
+                // Update each body's position and orientation
+                bodyNameToMesh.forEach((mesh, bodyName) => {
+                    const bodyIndex = bodyNameToIndex.get(bodyName);
+                    if (bodyIndex === undefined || bodyIndex < 0 || bodyIndex >= nbody) return;
+                    
+                    // Get position (3 doubles per body)
+                    const posIndex = xposPtr + bodyIndex * 3;
+                    const x = mujocoModule.HEAPF64[posIndex];
+                    const y = mujocoModule.HEAPF64[posIndex + 1];
+                    const z = mujocoModule.HEAPF64[posIndex + 2];
+                    
+                    // Get quaternion (4 doubles per body, wxyz format in MuJoCo)
+                    const quatIndex = xquatPtr + bodyIndex * 4;
+                    const qw = mujocoModule.HEAPF64[quatIndex];
+                    const qx = mujocoModule.HEAPF64[quatIndex + 1];
+                    const qy = mujocoModule.HEAPF64[quatIndex + 2];
+                    const qz = mujocoModule.HEAPF64[quatIndex + 3];
+                    
+                    // Update mesh transform
+                    if (mesh.parent === modelGroup) {
+                        // This is a root body, apply the transform directly
+                        mesh.position.set(x, y, z);
+                        mesh.quaternion.set(qx, qy, qz, qw);
+                    }
+                });
+            } catch (error) {
+                console.error('Error updating visualization:', error);
+            }
+        }
+        
+        // Build mapping from body names to indices
+        function buildBodyMapping() {
+            if (!mjModel || !mujocoModule) return;
+            
+            bodyNameToIndex.clear();
+            
+            try {
+                const nbody = mujocoModule.HEAP32[mjModel / 4 + 53]; // mjModel.nbody
+                const nameadrPtr = mujocoModule.HEAP32[mjModel / 4 + 152] / 4; // mjModel.name_bodyadr
+                const namesPtr = mujocoModule.HEAP32[mjModel / 4 + 151]; // mjModel.names
+                
+                for (let i = 0; i < nbody; i++) {
+                    const nameOffset = mujocoModule.HEAP32[nameadrPtr + i];
+                    const bodyName = mujocoModule.UTF8ToString(namesPtr + nameOffset);
+                    if (bodyName) {
+                        bodyNameToIndex.set(bodyName, i);
+                        console.log(`Body ${i}: ${bodyName}`);
+                    }
+                }
+            } catch (error) {
+                console.error('Error building body mapping:', error);
+            }
+        }
+        
+        // Stop simulation completely
+        function stopSimulation() {
+            isSimulating = false;
+            isPaused = true;
+            
+            // Clean up MuJoCo resources
+            if (mjData) {
+                mujocoModule._mj_deleteData(mjData);
+                mjData = null;
+            }
+            if (mjModel) {
+                mujocoModule._mj_deleteModel(mjModel);
+                mjModel = null;
+            }
+            
+            bodyNameToIndex.clear();
+            
+            // Reset button
+            const btn = document.getElementById('simulate-btn');
+            btn.textContent = '▶ Simulate';
+            btn.style.background = '';
+            btn.disabled = true;
+            
+            console.log('Simulation stopped');
+        }
+        
+        // Initialize
+        async function init() {
+            initThreeJS();
+            
+            const serverOk = await checkServer();
+            if (serverOk) {
+                await loadAvailableModels();
+            }
+            
+            // Add event listener for model selection
+            document.getElementById('model-select').addEventListener('change', (e) => {
+                loadAvailableFiles(e.target.value);
+            });
+            
+            // Try to initialize MuJoCo in the background
+            setTimeout(async () => {
+                console.log('Attempting early MuJoCo initialization');
+                await initMuJoCo();
+            }, 1000);
+            
+            animate();
+        }
+        
+        // Start when page loads
+        window.addEventListener('load', init);
+    </script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+CMakeFiles/mujoco.dir/src/engine/engine_collision_primitive.c.o: \
+  /home/rohith/c/mujoco/src/engine/engine_collision_primitive.c \
+  /home/rohith/c/mujoco/src/engine/engine_collision_primitive.h \
+  /home/rohith/c/mujoco/include/mujoco/mjdata.h \
+  /usr/lib/llvm-15/lib/clang/15.0.7/include/stddef.h \
+  /usr/lib/llvm-15/lib/clang/15.0.7/include/__stddef_max_align_t.h \
+  /usr/lib/llvm-15/lib/clang/15.0.7/include/stdint.h \
+  /usr/share/emscripten/cache/sysroot/include/stdint.h \
+  /usr/share/emscripten/cache/sysroot/include/bits/alltypes.h \
+  /usr/share/emscripten/cache/sysroot/include/bits/stdint.h \
+  /home/rohith/c/mujoco/include/mujoco/mjtnum.h \
+  /home/rohith/c/mujoco/include/mujoco/mjmodel.h \
+  /home/rohith/c/mujoco/include/mujoco/mjthread.h \
+  /home/rohith/c/mujoco/include/mujoco/mjexport.h \
+  /home/rohith/c/mujoco/include/mujoco/mjmacro.h \
+  /home/rohith/c/mujoco/src/engine/engine_util_blas.h \
+  /usr/share/emscripten/cache/sysroot/include/compat/math.h \
+  /usr/share/emscripten/cache/sysroot/include/math.h \
+  /usr/share/emscripten/cache/sysroot/include/features.h \
+  /home/rohith/c/mujoco/src/engine/engine_util_misc.h \
+  /home/rohith/c/mujoco/src/engine/engine_util_spatial.h

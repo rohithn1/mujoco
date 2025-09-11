@@ -1,0 +1,2 @@
+"/home/rohith/c/emsdk/upstream/emscripten/emar" cr ../../lib/libtinyobjloader.a CMakeFiles/tinyobjloader.dir/tiny_obj_loader.cc.o
+"/home/rohith/c/emsdk/upstream/emscripten/emranlib" ../../lib/libtinyobjloader.a

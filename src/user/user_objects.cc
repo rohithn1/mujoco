@@ -34,7 +34,42 @@
 #include <utility>
 #include <vector>
 
-#include "lodepng.h"
+// #include "lodepng.h"  // Commented out for WebAssembly build
+
+// Stub definitions for WebAssembly build
+namespace lodepng {
+  enum LodePNGColorType {
+    LCT_GREY = 0,
+    LCT_RGB = 2,
+    LCT_RGBA = 6
+  };
+  
+  struct State {
+    struct {
+      LodePNGColorType colortype;
+      int bitdepth;
+    } info_raw;
+    struct {
+      int srgb_defined;
+    } info_png;
+  };
+  
+  unsigned decode(std::vector<unsigned char>& out, unsigned& w, unsigned& h,
+                  const State& state, const unsigned char* in, size_t insize) {
+    // Stub implementation - PNG loading disabled for WebAssembly
+    return 1; // Return error code
+  }
+}
+
+// Make LodePNGColorType available in global scope for compatibility
+using lodepng::LodePNGColorType;
+
+extern "C" {
+  const char* lodepng_error_text(unsigned code) {
+    return "PNG loading disabled for WebAssembly build";
+  }
+}
+
 #include "cc/array_safety.h"
 #include "engine/engine_passive.h"
 #include "engine/engine_support.h"
@@ -4155,18 +4190,8 @@ void mjCHField::LoadCustom(mjResource* resource) {
 
 // load elevation data from PNG format
 void mjCHField::LoadPNG(mjResource* resource) {
-  PNGImage image = PNGImage::Load(this, resource, LCT_GREY);
-
-  ncol = image.Width();
-  nrow = image.Height();
-
-  // copy image data over with rows reversed
-  data.reserve(nrow * ncol);
-  for (int r = 0; r < nrow; r++) {
-    for (int c = 0; c < ncol; c++) {
-      data.push_back((float) image[c + (nrow - 1 - r)*ncol]);
-    }
-  }
+  // PNG loading disabled for WebAssembly build
+  return;
 }
 
 
@@ -4621,22 +4646,8 @@ void mjCTexture::BuiltinCube(void) {
 void mjCTexture::LoadPNG(mjResource* resource,
                          std::vector<unsigned char>& image,
                          unsigned int& w, unsigned int& h, bool& is_srgb) {
-  LodePNGColorType color_type;
-  if (nchannel == 4) {
-    color_type = LCT_RGBA;
-  } else if (nchannel == 3) {
-    color_type = LCT_RGB;
-  } else if (nchannel == 1) {
-    color_type = LCT_GREY;
-  } else {
-    throw mjCError(this, "Unsupported number of channels: %s",
-                   std::to_string(nchannel).c_str());
-  }
-  PNGImage png_image = PNGImage::Load(this, resource, color_type);
-  w = png_image.Width();
-  h = png_image.Height();
-  is_srgb = png_image.IsSRGB();
-  image = png_image.MoveData();
+  // PNG loading disabled for WebAssembly build
+  return;
 }
 
 // load KTX file

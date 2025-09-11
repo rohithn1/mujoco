@@ -1,0 +1,46 @@
+{
+	"sources" : 
+	[
+		{
+			"file" : "/mnt/c/Users/Rohith/mujoco/build_wasm_webgl/_deps/trianglemeshdistance-subbuild/CMakeFiles/trianglemeshdistance-populate"
+		},
+		{
+			"file" : "/mnt/c/Users/Rohith/mujoco/build_wasm_webgl/_deps/trianglemeshdistance-subbuild/CMakeFiles/trianglemeshdistance-populate.rule"
+		},
+		{
+			"file" : "/mnt/c/Users/Rohith/mujoco/build_wasm_webgl/_deps/trianglemeshdistance-subbuild/CMakeFiles/trianglemeshdistance-populate-complete.rule"
+		},
+		{
+			"file" : "/mnt/c/Users/Rohith/mujoco/build_wasm_webgl/_deps/trianglemeshdistance-subbuild/trianglemeshdistance-populate-prefix/src/trianglemeshdistance-populate-stamp/trianglemeshdistance-populate-build.rule"
+		},
+		{
+			"file" : "/mnt/c/Users/Rohith/mujoco/build_wasm_webgl/_deps/trianglemeshdistance-subbuild/trianglemeshdistance-populate-prefix/src/trianglemeshdistance-populate-stamp/trianglemeshdistance-populate-configure.rule"
+		},
+		{
+			"file" : "/mnt/c/Users/Rohith/mujoco/build_wasm_webgl/_deps/trianglemeshdistance-subbuild/trianglemeshdistance-populate-prefix/src/trianglemeshdistance-populate-stamp/trianglemeshdistance-populate-download.rule"
+		},
+		{
+			"file" : "/mnt/c/Users/Rohith/mujoco/build_wasm_webgl/_deps/trianglemeshdistance-subbuild/trianglemeshdistance-populate-prefix/src/trianglemeshdistance-populate-stamp/trianglemeshdistance-populate-install.rule"
+		},
+		{
+			"file" : "/mnt/c/Users/Rohith/mujoco/build_wasm_webgl/_deps/trianglemeshdistance-subbuild/trianglemeshdistance-populate-prefix/src/trianglemeshdistance-populate-stamp/trianglemeshdistance-populate-mkdir.rule"
+		},
+		{
+			"file" : "/mnt/c/Users/Rohith/mujoco/build_wasm_webgl/_deps/trianglemeshdistance-subbuild/trianglemeshdistance-populate-prefix/src/trianglemeshdistance-populate-stamp/trianglemeshdistance-populate-patch.rule"
+		},
+		{
+			"file" : "/mnt/c/Users/Rohith/mujoco/build_wasm_webgl/_deps/trianglemeshdistance-subbuild/trianglemeshdistance-populate-prefix/src/trianglemeshdistance-populate-stamp/trianglemeshdistance-populate-test.rule"
+		},
+		{
+			"file" : "/mnt/c/Users/Rohith/mujoco/build_wasm_webgl/_deps/trianglemeshdistance-subbuild/trianglemeshdistance-populate-prefix/src/trianglemeshdistance-populate-stamp/trianglemeshdistance-populate-update.rule"
+		}
+	],
+	"target" : 
+	{
+		"labels" : 
+		[
+			"trianglemeshdistance-populate"
+		],
+		"name" : "trianglemeshdistance-populate"
+	}
+}

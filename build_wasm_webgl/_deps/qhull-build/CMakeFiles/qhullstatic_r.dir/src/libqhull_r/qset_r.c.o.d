@@ -1,0 +1,33 @@
+_deps/qhull-build/CMakeFiles/qhullstatic_r.dir/src/libqhull_r/qset_r.c.o: \
+  /home/rohith/c/mujoco/build_wasm_webgl/_deps/qhull-src/src/libqhull_r/qset_r.c \
+  /home/rohith/c/mujoco/build_wasm_webgl/_deps/qhull-src/src/libqhull_r/libqhull_r.h \
+  /home/rohith/c/mujoco/build_wasm_webgl/_deps/qhull-src/src/libqhull_r/user_r.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/lib/clang/22/include/float.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/emscripten/cache/sysroot/include/float.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/lib/clang/22/include/limits.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/emscripten/cache/sysroot/include/limits.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/emscripten/cache/sysroot/include/features.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/emscripten/cache/sysroot/include/bits/alltypes.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/emscripten/cache/sysroot/include/compat/time.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/emscripten/cache/sysroot/include/time.h \
+  /home/rohith/c/mujoco/build_wasm_webgl/_deps/qhull-src/src/libqhull_r/mem_r.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/emscripten/cache/sysroot/include/stdio.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/emscripten/cache/sysroot/include/wasi/api.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/lib/clang/22/include/stddef.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/emscripten/cache/sysroot/include/stddef.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/lib/clang/22/include/__stddef_header_macro.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/lib/clang/22/include/__stddef_ptrdiff_t.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/lib/clang/22/include/__stddef_size_t.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/lib/clang/22/include/__stddef_wchar_t.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/lib/clang/22/include/__stddef_null.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/lib/clang/22/include/__stddef_max_align_t.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/lib/clang/22/include/__stddef_offsetof.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/lib/clang/22/include/stdint.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/emscripten/cache/sysroot/include/stdint.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/emscripten/cache/sysroot/include/bits/stdint.h \
+  /home/rohith/c/mujoco/build_wasm_webgl/_deps/qhull-src/src/libqhull_r/qset_r.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/emscripten/cache/sysroot/include/setjmp.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/emscripten/cache/sysroot/include/bits/setjmp.h \
+  /home/rohith/c/mujoco/build_wasm_webgl/_deps/qhull-src/src/libqhull_r/stat_r.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/emscripten/cache/sysroot/include/compat/string.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/emscripten/cache/sysroot/include/string.h

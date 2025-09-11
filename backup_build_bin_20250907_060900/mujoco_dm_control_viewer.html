@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MuJoCo DM Control Style Viewer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1a1a1a;
+            overflow: hidden;
+            color: white;
+        }
+        
+        #canvas-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+        
+        /* DM Control style panels */
+        .overlay-panel {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.85);
+            color: #0f0;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 12px;
+            padding: 10px;
+            border: 1px solid rgba(0, 255, 0, 0.3);
+            border-radius: 3px;
+            backdrop-filter: blur(5px);
+            line-height: 1.4;
+        }
+        
+        #help-panel {
+            top: 10px;
+            left: 10px;
+            display: none;
+        }
+        
+        #status-panel {
+            top: 10px;
+            right: 10px;
+            min-width: 250px;
+        }
+        
+        #camera-panel {
+            bottom: 10px;
+            left: 10px;
+        }
+        
+        #render-settings-panel {
+            bottom: 10px;
+            right: 10px;
+            display: none;
+        }
+        
+        .panel-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 2px 0;
+        }
+        
+        .panel-label {
+            color: #888;
+            margin-right: 20px;
+        }
+        
+        .panel-value {
+            color: #0f0;
+            text-align: right;
+        }
+        
+        .panel-header {
+            color: #0f0;
+            border-bottom: 1px solid rgba(0, 255, 0, 0.3);
+            padding-bottom: 5px;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        .depth-buffer {
+            position: absolute;
+            top: 10px;
+            right: 270px;
+            width: 200px;
+            height: 150px;
+            border: 1px solid rgba(0, 255, 0, 0.3);
+            display: none;
+        }
+        
+        /* Control buttons */
+        .control-bar {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            background: rgba(0, 0, 0, 0.9);
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid rgba(0, 255, 0, 0.3);
+        }
+        
+        button {
+            background: rgba(0, 255, 0, 0.1);
+            color: #0f0;
+            border: 1px solid #0f0;
+            padding: 5px 10px;
+            cursor: pointer;
+            border-radius: 3px;
+            font-family: 'Consolas', monospace;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+        
+        button:hover {
+            background: rgba(0, 255, 0, 0.2);
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.5);
+        }
+        
+        button:active {
+            transform: scale(0.95);
+        }
+        
+        button:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+        
+        button.active {
+            background: rgba(0, 255, 0, 0.3);
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.7);
+        }
+        
+        /* Visualization flags */
+        .vis-flags {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 5px;
+            margin-top: 10px;
+        }
+        
+        .flag-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .flag-checkbox {
+            width: 12px;
+            height: 12px;
+            accent-color: #0f0;
+        }
+    </style>
+</head>
+<body>
+    <div id="canvas-container"></div>
+    
+    <!-- Help Panel (F1) -->
+    <div id="help-panel" class="overlay-panel">
+        <div class="panel-header">HELP</div>
+        <div class="panel-row"><span class="panel-label">Help</span><span class="panel-value">F1</span></div>
+        <div class="panel-row"><span class="panel-label">Status</span><span class="panel-value">F2</span></div>
+        <div class="panel-row"><span class="panel-label">Render Mode</span><span class="panel-value">F6</span></div>
+        <div class="panel-row"><span class="panel-label">Label Mode</span><span class="panel-value">F7</span></div>
+        <div class="panel-row"><span class="panel-label">Camera Info</span><span class="panel-value">F11</span></div>
+        <div style="margin: 10px 0; border-top: 1px solid rgba(0,255,0,0.3); padding-top: 5px;">
+            <div class="panel-row"><span class="panel-label">Pause</span><span class="panel-value">Space</span></div>
+            <div class="panel-row"><span class="panel-label">Reset</span><span class="panel-value">Backspace</span></div>
+            <div class="panel-row"><span class="panel-label">Step</span><span class="panel-value">→</span></div>
+            <div class="panel-row"><span class="panel-label">Speed Up</span><span class="panel-value">=</span></div>
+            <div class="panel-row"><span class="panel-label">Slow Down</span><span class="panel-value">-</span></div>
+        </div>
+        <div style="margin: 10px 0; border-top: 1px solid rgba(0,255,0,0.3); padding-top: 5px;">
+            <div class="panel-row"><span class="panel-label">Rotate</span><span class="panel-value">L drag</span></div>
+            <div class="panel-row"><span class="panel-label">Pan</span><span class="panel-value">R drag</span></div>
+            <div class="panel-row"><span class="panel-label">Zoom</span><span class="panel-value">Scroll</span></div>
+            <div class="panel-row"><span class="panel-label">Select</span><span class="panel-value">L dblclick</span></div>
+            <div class="panel-row"><span class="panel-label">Center</span><span class="panel-value">R dblclick</span></div>
+            <div class="panel-row"><span class="panel-label">Track</span><span class="panel-value">Ctrl+R dblclick</span></div>
+            <div class="panel-row"><span class="panel-label">Perturb</span><span class="panel-value">Ctrl+drag</span></div>
+        </div>
+        <div style="margin: 10px 0; border-top: 1px solid rgba(0,255,0,0.3); padding-top: 5px;">
+            <div class="panel-row"><span class="panel-label">Geoms</span><span class="panel-value">0-9</span></div>
+            <div class="panel-row"><span class="panel-label">Sites</span><span class="panel-value">Shift 0-9</span></div>
+            <div class="panel-row"><span class="panel-label">Switch Cam</span><span class="panel-value">[ ]</span></div>
+            <div class="panel-row"><span class="panel-label">Free Look</span><span class="panel-value">Esc</span></div>
+        </div>
+    </div>
+    
+    <!-- Status Panel (F2) -->
+    <div id="status-panel" class="overlay-panel">
+        <div class="panel-header">STATUS</div>
+        <div class="panel-row"><span class="panel-label">State</span><span class="panel-value" id="sim-state">READY</span></div>
+        <div class="panel-row"><span class="panel-label">Time</span><span class="panel-value" id="sim-time">0.0s (1.0x)</span></div>
+        <div class="panel-row"><span class="panel-label">CPU</span><span class="panel-value" id="cpu-time">0.00ms</span></div>
+        <div class="panel-row"><span class="panel-label">FPS</span><span class="panel-value" id="fps">0.0</span></div>
+        <div class="panel-row"><span class="panel-label">Camera</span><span class="panel-value" id="camera-name">Free</span></div>
+        <div class="panel-row"><span class="panel-label">Bodies</span><span class="panel-value" id="body-count">0</span></div>
+        <div class="panel-row"><span class="panel-label">Contacts</span><span class="panel-value" id="contact-count">0</span></div>
+        <div class="panel-row"><span class="panel-label">Solver</span><span class="panel-value" id="solver-iter">0</span></div>
+    </div>
+    
+    <!-- Camera Panel -->
+    <div id="camera-panel" class="overlay-panel">
+        <div class="panel-header">CAMERA</div>
+        <div class="panel-row"><span class="panel-label">Mode</span><span class="panel-value" id="camera-mode">Free</span></div>
+        <div class="panel-row"><span class="panel-label">Position</span><span class="panel-value" id="camera-pos">0, 0, 0</span></div>
+        <div class="panel-row"><span class="panel-label">Target</span><span class="panel-value" id="camera-target">0, 0, 0</span></div>
+        <div class="panel-row"><span class="panel-label">Distance</span><span class="panel-value" id="camera-distance">5.0</span></div>
+    </div>
+    
+    <!-- Render Settings Panel -->
+    <div id="render-settings-panel" class="overlay-panel">
+        <div class="panel-header">RENDER SETTINGS</div>
+        <div class="panel-row"><span class="panel-label">Mode</span><span class="panel-value" id="render-mode">Normal</span></div>
+        <div class="panel-row"><span class="panel-label">Labels</span><span class="panel-value" id="label-mode">None</span></div>
+        <div class="vis-flags">
+            <div class="flag-item">
+                <input type="checkbox" class="flag-checkbox" id="flag-wireframe">
+                <label for="flag-wireframe">Wireframe</label>
+            </div>
+            <div class="flag-item">
+                <input type="checkbox" class="flag-checkbox" id="flag-shadows" checked>
+                <label for="flag-shadows">Shadows</label>
+            </div>
+            <div class="flag-item">
+                <input type="checkbox" class="flag-checkbox" id="flag-reflection">
+                <label for="flag-reflection">Reflection</label>
+            </div>
+            <div class="flag-item">
+                <input type="checkbox" class="flag-checkbox" id="flag-fog" checked>
+                <label for="flag-fog">Fog</label>
+            </div>
+            <div class="flag-item">
+                <input type="checkbox" class="flag-checkbox" id="flag-joints">
+                <label for="flag-joints">Joints</label>
+            </div>
+            <div class="flag-item">
+                <input type="checkbox" class="flag-checkbox" id="flag-com">
+                <label for="flag-com">COM</label>
+            </div>
+            <div class="flag-item">
+                <input type="checkbox" class="flag-checkbox" id="flag-inertia">
+                <label for="flag-inertia">Inertia</label>
+            </div>
+            <div class="flag-item">
+                <input type="checkbox" class="flag-checkbox" id="flag-contact">
+                <label for="flag-contact">Contact</label>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Depth Buffer Visualization -->
+    <canvas id="depth-buffer" class="depth-buffer"></canvas>
+    
+    <!-- Control Bar -->
+    <div class="control-bar">
+        <button id="play-pause-btn" onclick="dmControl.togglePlayPause()">⏸ Pause</button>
+        <button onclick="dmControl.reset()">⟲ Reset</button>
+        <button onclick="dmControl.step()" id="step-btn">→ Step</button>
+        <button onclick="dmControl.loadModel()">📁 Load Model</button>
+        <button onclick="dmControl.toggleDepthBuffer()">🎯 Depth</button>
+    </div>
+
+    <!-- Three.js and dependencies -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/STLLoader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/OBJLoader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/FXAAShader.js"></script>
+    
+    <!-- MuJoCo WebAssembly -->
+    <script src="mujoco.js"></script>
+    
+    <script>
+        // DM Control Style Viewer Implementation
+        class DMControlViewer {
+            constructor() {
+                // Core components
+                this.scene = null;
+                this.camera = null;
+                this.renderer = null;
+                this.controls = null;
+                this.composer = null;
+                
+                // Model and simulation
+                this.modelGroup = new THREE.Group();
+                this.mujocoModule = null;
+                this.mjModel = null;
+                this.mjData = null;
+                this.mjScene = null;
+                
+                // Camera system
+                this.cameraMode = 'free'; // 'free', 'fixed', 'tracking'
+                this.fixedCameras = [];
+                this.currentCameraIndex = -1;
+                this.trackingBody = null;
+                
+                // Render settings
+                this.renderMode = 'normal'; // 'normal', 'wireframe', 'transparent'
+                this.labelMode = 'none'; // 'none', 'body', 'joint', 'geom'
+                this.visualizationFlags = {
+                    wireframe: false,
+                    shadows: true,
+                    reflection: false,
+                    fog: true,
+                    joints: false,
+                    com: false,
+                    inertia: false,
+                    contact: false
+                };
+                
+                // Simulation state
+                this.isPaused = true;
+                this.simulationTime = 0;
+                this.timeMultiplier = 1.0;
+                this.frameCount = 0;
+                this.lastFrameTime = performance.now();
+                this.cpuTime = 0;
+                
+                // Interaction
+                this.selectedBody = null;
+                this.perturbation = null;
+                
+                // Visualization helpers
+                this.jointHelpers = [];
+                this.comHelpers = [];
+                this.contactHelpers = [];
+                this.bodyLabels = [];
+                
+                // Server configuration
+                this.MODEL_SERVER = 'http://localhost:8001';
+                
+                this.init();
+            }
+            
+            init() {
+                this.initThreeJS();
+                this.initPostProcessing();
+                this.setupEventHandlers();
+                this.animate();
+            }
+            
+            initThreeJS() {
+                const container = document.getElementById('canvas-container');
+                
+                // Scene setup with dm_control style
+                this.scene = new THREE.Scene();
+                this.scene.background = new THREE.Color(0x2a2a2a);
+                this.scene.fog = new THREE.Fog(0x2a2a2a, 10, 100);
+                
+                // Camera
+                this.camera = new THREE.PerspectiveCamera(
+                    45,
+                    window.innerWidth / window.innerHeight,
+                    0.01,
+                    1000
+                );
+                this.camera.position.set(3, 2, 5);
+                this.camera.lookAt(0, 0, 0);
+                
+                // Renderer with high quality settings
+                this.renderer = new THREE.WebGLRenderer({ 
+                    antialias: true,
+                    alpha: false,
+                    preserveDrawingBuffer: true
+                });
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+                this.renderer.setPixelRatio(window.devicePixelRatio);
+                this.renderer.shadowMap.enabled = true;
+                this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+                this.renderer.outputEncoding = THREE.sRGBEncoding;
+                this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+                this.renderer.toneMappingExposure = 1.0;
+                container.appendChild(this.renderer.domElement);
+                
+                // Controls
+                this.controls = new THREE.OrbitControls(this.camera, this.renderer.domElement);
+                this.controls.enableDamping = true;
+                this.controls.dampingFactor = 0.05;
+                this.controls.minDistance = 0.1;
+                this.controls.maxDistance = 50;
+                this.controls.target.set(0, 0, 0);
+                
+                // Lighting setup (dm_control style)
+                this.setupLighting();
+                
+                // Ground plane
+                this.createGroundPlane();
+                
+                // Add model group
+                this.scene.add(this.modelGroup);
+                
+                // Handle resize
+                window.addEventListener('resize', () => this.onWindowResize());
+            }
+            
+            setupLighting() {
+                // Ambient light
+                const ambientLight = new THREE.AmbientLight(0xffffff, 0.3);
+                this.scene.add(ambientLight);
+                
+                // Main directional light (sun)
+                const dirLight = new THREE.DirectionalLight(0xffffff, 0.7);
+                dirLight.position.set(5, 10, 5);
+                dirLight.castShadow = true;
+                dirLight.shadow.camera.near = 0.1;
+                dirLight.shadow.camera.far = 50;
+                dirLight.shadow.camera.left = -10;
+                dirLight.shadow.camera.right = 10;
+                dirLight.shadow.camera.top = 10;
+                dirLight.shadow.camera.bottom = -10;
+                dirLight.shadow.mapSize.width = 2048;
+                dirLight.shadow.mapSize.height = 2048;
+                dirLight.shadow.bias = -0.0005;
+                this.scene.add(dirLight);
+                
+                // Fill light
+                const fillLight = new THREE.DirectionalLight(0x88aaff, 0.3);
+                fillLight.position.set(-5, 5, -5);
+                this.scene.add(fillLight);
+                
+                // Hemisphere light for better ambient
+                const hemiLight = new THREE.HemisphereLight(0x87CEEB, 0x545454, 0.3);
+                this.scene.add(hemiLight);
+            }
+            
+            createGroundPlane() {
+                // Checkerboard ground (dm_control style)
+                const groundSize = 20;
+                const tileSize = 1;
+                const groundGeometry = new THREE.PlaneGeometry(groundSize, groundSize, groundSize/tileSize, groundSize/tileSize);
+                
+                // Create checkerboard pattern
+                const groundMaterial = new THREE.MeshPhongMaterial({
+                    color: 0x404040,
+                    side: THREE.DoubleSide,
+                    wireframe: false
+                });
+                
+                const ground = new THREE.Mesh(groundGeometry, groundMaterial);
+                ground.rotation.x = -Math.PI / 2;
+                ground.receiveShadow = true;
+                this.scene.add(ground);
+                
+                // Grid overlay
+                const gridHelper = new THREE.GridHelper(groundSize, groundSize/tileSize, 0x555555, 0x333333);
+                this.scene.add(gridHelper);
+            }
+            
+            initPostProcessing() {
+                // Setup post-processing for better visuals
+                this.composer = new THREE.EffectComposer(this.renderer);
+                
+                const renderPass = new THREE.RenderPass(this.scene, this.camera);
+                this.composer.addPass(renderPass);
+                
+                // FXAA for antialiasing
+                const fxaaPass = new THREE.ShaderPass(THREE.FXAAShader);
+                const pixelRatio = this.renderer.getPixelRatio();
+                fxaaPass.material.uniforms['resolution'].value.x = 1 / (window.innerWidth * pixelRatio);
+                fxaaPass.material.uniforms['resolution'].value.y = 1 / (window.innerHeight * pixelRatio);
+                this.composer.addPass(fxaaPass);
+            }
+            
+            setupEventHandlers() {
+                // Keyboard shortcuts (dm_control style)
+                document.addEventListener('keydown', (e) => this.handleKeyPress(e));
+                
+                // Mouse interactions
+                this.renderer.domElement.addEventListener('dblclick', (e) => this.handleDoubleClick(e));
+                
+                // Visualization flag checkboxes
+                document.querySelectorAll('.flag-checkbox').forEach(checkbox => {
+                    checkbox.addEventListener('change', (e) => {
+                        const flag = e.target.id.replace('flag-', '');
+                        this.visualizationFlags[flag] = e.target.checked;
+                        this.updateVisualizationFlags();
+                    });
+                });
+            }
+            
+            handleKeyPress(event) {
+                switch(event.key) {
+                    case 'F1':
+                    case 'f1':
+                        this.togglePanel('help-panel');
+                        break;
+                    case 'F2':
+                    case 'f2':
+                        this.togglePanel('status-panel');
+                        break;
+                    case 'F6':
+                    case 'f6':
+                        this.cycleRenderMode();
+                        break;
+                    case 'F7':
+                    case 'f7':
+                        this.cycleLabelMode();
+                        break;
+                    case 'F11':
+                    case 'f11':
+                        this.printCameraInfo();
+                        break;
+                    case ' ':
+                        event.preventDefault();
+                        this.togglePlayPause();
+                        break;
+                    case 'Backspace':
+                        this.reset();
+                        break;
+                    case 'ArrowRight':
+                        if (this.isPaused) this.step();
+                        break;
+                    case '=':
+                        this.speedUp();
+                        break;
+                    case '-':
+                        this.slowDown();
+                        break;
+                    case '[':
+                        this.previousCamera();
+                        break;
+                    case ']':
+                        this.nextCamera();
+                        break;
+                    case 'Escape':
+                        this.freeLook();
+                        break;
+                    case 'a':
+                    case 'A':
+                        if (event.ctrlKey) {
+                            event.preventDefault();
+                            this.zoomToScene();
+                        }
+                        break;
+                    default:
+                        // Handle number keys for geom groups
+                        if (event.key >= '0' && event.key <= '9') {
+                            const group = parseInt(event.key);
+                            if (event.shiftKey) {
+                                this.toggleSiteGroup(group);
+                            } else {
+                                this.toggleGeomGroup(group);
+                            }
+                        }
+                }
+            }
+            
+            handleDoubleClick(event) {
+                const mouse = new THREE.Vector2();
+                mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+                mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+                
+                const raycaster = new THREE.Raycaster();
+                raycaster.setFromCamera(mouse, this.camera);
+                
+                const intersects = raycaster.intersectObjects(this.modelGroup.children, true);
+                
+                if (intersects.length > 0) {
+                    const object = intersects[0].object;
+                    if (event.button === 0) {
+                        // Left double-click: select
+                        this.selectObject(object);
+                    } else if (event.button === 2) {
+                        if (event.ctrlKey) {
+                            // Ctrl + right double-click: track
+                            this.trackObject(object);
+                        } else {
+                            // Right double-click: center
+                            this.centerOnObject(object);
+                        }
+                    }
+                }
+            }
+            
+            togglePanel(panelId) {
+                const panel = document.getElementById(panelId);
+                panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+            }
+            
+            togglePlayPause() {
+                this.isPaused = !this.isPaused;
+                const btn = document.getElementById('play-pause-btn');
+                btn.textContent = this.isPaused ? '▶ Play' : '⏸ Pause';
+                btn.classList.toggle('active', !this.isPaused);
+                document.getElementById('sim-state').textContent = this.isPaused ? 'PAUSED' : 'RUNNING';
+            }
+            
+            reset() {
+                this.simulationTime = 0;
+                this.isPaused = true;
+                if (this.mjData && this.mjModel && this.mujocoModule) {
+                    this.mujocoModule._mj_resetData(this.mjModel, this.mjData);
+                    this.updateVisualization();
+                }
+                document.getElementById('sim-state').textContent = 'RESET';
+            }
+            
+            step() {
+                if (this.mjModel && this.mjData && this.mujocoModule) {
+                    this.mujocoModule._mj_step(this.mjModel, this.mjData);
+                    this.simulationTime += 0.002; // Default timestep
+                    this.updateVisualization();
+                }
+            }
+            
+            speedUp() {
+                this.timeMultiplier = Math.min(this.timeMultiplier * 1.5, 10);
+                this.updateTimeDisplay();
+            }
+            
+            slowDown() {
+                this.timeMultiplier = Math.max(this.timeMultiplier / 1.5, 0.1);
+                this.updateTimeDisplay();
+            }
+            
+            cycleRenderMode() {
+                const modes = ['normal', 'wireframe', 'transparent'];
+                const currentIndex = modes.indexOf(this.renderMode);
+                this.renderMode = modes[(currentIndex + 1) % modes.length];
+                
+                this.modelGroup.traverse((child) => {
+                    if (child.isMesh) {
+                        switch(this.renderMode) {
+                            case 'wireframe':
+                                child.material.wireframe = true;
+                                child.material.transparent = false;
+                                child.material.opacity = 1;
+                                break;
+                            case 'transparent':
+                                child.material.wireframe = false;
+                                child.material.transparent = true;
+                                child.material.opacity = 0.5;
+                                break;
+                            default:
+                                child.material.wireframe = false;
+                                child.material.transparent = false;
+                                child.material.opacity = 1;
+                        }
+                    }
+                });
+                
+                document.getElementById('render-mode').textContent = 
+                    this.renderMode.charAt(0).toUpperCase() + this.renderMode.slice(1);
+            }
+            
+            cycleLabelMode() {
+                const modes = ['none', 'body', 'joint', 'geom'];
+                const currentIndex = modes.indexOf(this.labelMode);
+                this.labelMode = modes[(currentIndex + 1) % modes.length];
+                this.updateLabels();
+                document.getElementById('label-mode').textContent = 
+                    this.labelMode.charAt(0).toUpperCase() + this.labelMode.slice(1);
+            }
+            
+            updateLabels() {
+                // Remove existing labels
+                this.bodyLabels.forEach(label => this.scene.remove(label));
+                this.bodyLabels = [];
+                
+                if (this.labelMode === 'none') return;
+                
+                // Add labels based on mode
+                this.modelGroup.traverse((child) => {
+                    if (this.labelMode === 'body' && child.type === 'Group') {
+                        this.addLabel(child, child.name);
+                    } else if (this.labelMode === 'geom' && child.type === 'Mesh') {
+                        this.addLabel(child, child.name);
+                    }
+                });
+            }
+            
+            addLabel(object, text) {
+                // Create text sprite for label
+                const canvas = document.createElement('canvas');
+                const context = canvas.getContext('2d');
+                canvas.width = 256;
+                canvas.height = 64;
+                
+                context.fillStyle = 'rgba(0, 0, 0, 0.5)';
+                context.fillRect(0, 0, canvas.width, canvas.height);
+                
+                context.font = '24px Arial';
+                context.fillStyle = '#0f0';
+                context.textAlign = 'center';
+                context.fillText(text || 'unnamed', canvas.width/2, canvas.height/2);
+                
+                const texture = new THREE.CanvasTexture(canvas);
+                const spriteMaterial = new THREE.SpriteMaterial({ map: texture });
+                const sprite = new THREE.Sprite(spriteMaterial);
+                sprite.scale.set(1, 0.25, 1);
+                
+                // Position above object
+                const box = new THREE.Box3().setFromObject(object);
+                const center = box.getCenter(new THREE.Vector3());
+                sprite.position.copy(center);
+                sprite.position.y = box.max.y + 0.5;
+                
+                this.scene.add(sprite);
+                this.bodyLabels.push(sprite);
+            }
+            
+            updateVisualizationFlags() {
+                // Update shadows
+                this.renderer.shadowMap.enabled = this.visualizationFlags.shadows;
+                
+                // Update fog
+                if (this.visualizationFlags.fog) {
+                    this.scene.fog = new THREE.Fog(0x2a2a2a, 10, 100);
+                } else {
+                    this.scene.fog = null;
+                }
+                
+                // Update wireframe
+                this.modelGroup.traverse((child) => {
+                    if (child.isMesh) {
+                        child.material.wireframe = this.visualizationFlags.wireframe;
+                    }
+                });
+                
+                // Update joint visualization
+                this.jointHelpers.forEach(helper => {
+                    helper.visible = this.visualizationFlags.joints;
+                });
+                
+                // Update COM visualization
+                this.comHelpers.forEach(helper => {
+                    helper.visible = this.visualizationFlags.com;
+                });
+                
+                // Update contact visualization
+                this.contactHelpers.forEach(helper => {
+                    helper.visible = this.visualizationFlags.contact;
+                });
+            }
+            
+            printCameraInfo() {
+                console.log('Camera Info:');
+                console.log('  Position:', this.camera.position);
+                console.log('  Target:', this.controls.target);
+                console.log('  Distance:', this.camera.position.distanceTo(this.controls.target));
+                console.log('  FOV:', this.camera.fov);
+                console.log('  Near:', this.camera.near);
+                console.log('  Far:', this.camera.far);
+            }
+            
+            zoomToScene() {
+                if (this.modelGroup.children.length === 0) return;
+                
+                const box = new THREE.Box3().setFromObject(this.modelGroup);
+                const center = box.getCenter(new THREE.Vector3());
+                const size = box.getSize(new THREE.Vector3());
+                
+                const maxDim = Math.max(size.x, size.y, size.z);
+                const fov = this.camera.fov * (Math.PI / 180);
+                const cameraZ = Math.abs(maxDim / 2 / Math.tan(fov / 2)) * 1.5;
+                
+                this.camera.position.set(center.x + cameraZ * 0.7, center.y + cameraZ * 0.5, center.z + cameraZ);
+                this.controls.target.copy(center);
+                this.controls.update();
+            }
+            
+            selectObject(object) {
+                this.selectedBody = object;
+                console.log('Selected:', object.name);
+                
+                // Highlight selected object
+                if (object.material) {
+                    const originalColor = object.material.color.getHex();
+                    object.material.color.setHex(0x00ff00);
+                    setTimeout(() => {
+                        object.material.color.setHex(originalColor);
+                    }, 200);
+                }
+            }
+            
+            centerOnObject(object) {
+                const box = new THREE.Box3().setFromObject(object);
+                const center = box.getCenter(new THREE.Vector3());
+                this.controls.target.copy(center);
+                this.controls.update();
+            }
+            
+            trackObject(object) {
+                this.trackingBody = object;
+                this.cameraMode = 'tracking';
+                document.getElementById('camera-mode').textContent = 'Tracking: ' + object.name;
+            }
+            
+            freeLook() {
+                this.cameraMode = 'free';
+                this.trackingBody = null;
+                document.getElementById('camera-mode').textContent = 'Free';
+            }
+            
+            toggleDepthBuffer() {
+                const depthCanvas = document.getElementById('depth-buffer');
+                depthCanvas.style.display = depthCanvas.style.display === 'none' ? 'block' : 'none';
+                
+                if (depthCanvas.style.display === 'block') {
+                    this.renderDepthBuffer();
+                }
+            }
+            
+            renderDepthBuffer() {
+                const depthCanvas = document.getElementById('depth-buffer');
+                const ctx = depthCanvas.getContext('2d');
+                
+                // Create depth render target
+                const depthTarget = new THREE.WebGLRenderTarget(200, 150);
+                const depthMaterial = new THREE.MeshDepthMaterial();
+                
+                // Store original materials
+                const originalMaterials = new Map();
+                this.scene.traverse((child) => {
+                    if (child.isMesh) {
+                        originalMaterials.set(child, child.material);
+                        child.material = depthMaterial;
+                    }
+                });
+                
+                // Render depth
+                this.renderer.setRenderTarget(depthTarget);
+                this.renderer.render(this.scene, this.camera);
+                this.renderer.setRenderTarget(null);
+                
+                // Restore materials
+                originalMaterials.forEach((material, mesh) => {
+                    mesh.material = material;
+                });
+                
+                // Read pixels and draw to canvas
+                const pixels = new Uint8Array(200 * 150 * 4);
+                this.renderer.readRenderTargetPixels(depthTarget, 0, 0, 200, 150, pixels);
+                
+                const imageData = ctx.createImageData(200, 150);
+                for (let i = 0; i < pixels.length; i += 4) {
+                    const depth = pixels[i];
+                    imageData.data[i] = depth;
+                    imageData.data[i + 1] = depth;
+                    imageData.data[i + 2] = depth;
+                    imageData.data[i + 3] = 255;
+                }
+                ctx.putImageData(imageData, 0, 0);
+            }
+            
+            updateVisualization() {
+                // Update visualization from MuJoCo simulation
+                if (!this.mjModel || !this.mjData || !this.mujocoModule) return;
+                
+                // This would update body positions from MuJoCo data
+                // Similar to the original implementation but with dm_control style
+            }
+            
+            updateTimeDisplay() {
+                const timeStr = `${this.simulationTime.toFixed(1)}s (${this.timeMultiplier.toFixed(1)}x)`;
+                document.getElementById('sim-time').textContent = timeStr;
+            }
+            
+            updateStats() {
+                // Update FPS
+                this.frameCount++;
+                const currentTime = performance.now();
+                if (currentTime - this.lastFrameTime >= 1000) {
+                    const fps = this.frameCount;
+                    document.getElementById('fps').textContent = fps.toFixed(1);
+                    this.frameCount = 0;
+                    this.lastFrameTime = currentTime;
+                }
+                
+                // Update CPU time
+                document.getElementById('cpu-time').textContent = this.cpuTime.toFixed(2) + 'ms';
+                
+                // Update camera info
+                const camPos = this.camera.position;
+                document.getElementById('camera-pos').textContent = 
+                    `${camPos.x.toFixed(1)}, ${camPos.y.toFixed(1)}, ${camPos.z.toFixed(1)}`;
+                
+                const target = this.controls.target;
+                document.getElementById('camera-target').textContent = 
+                    `${target.x.toFixed(1)}, ${target.y.toFixed(1)}, ${target.z.toFixed(1)}`;
+                
+                const distance = camPos.distanceTo(target);
+                document.getElementById('camera-distance').textContent = distance.toFixed(1);
+                
+                // Update body count
+                let bodyCount = 0;
+                this.modelGroup.traverse(() => bodyCount++);
+                document.getElementById('body-count').textContent = bodyCount;
+            }
+            
+            onWindowResize() {
+                this.camera.aspect = window.innerWidth / window.innerHeight;
+                this.camera.updateProjectionMatrix();
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+                this.composer.setSize(window.innerWidth, window.innerHeight);
+                
+                // Update FXAA resolution
+                const fxaaPass = this.composer.passes.find(pass => pass.material && pass.material.uniforms.resolution);
+                if (fxaaPass) {
+                    const pixelRatio = this.renderer.getPixelRatio();
+                    fxaaPass.material.uniforms['resolution'].value.x = 1 / (window.innerWidth * pixelRatio);
+                    fxaaPass.material.uniforms['resolution'].value.y = 1 / (window.innerHeight * pixelRatio);
+                }
+            }
+            
+            animate() {
+                requestAnimationFrame(() => this.animate());
+                
+                const startTime = performance.now();
+                
+                // Update simulation if not paused
+                if (!this.isPaused && this.mjModel && this.mjData && this.mujocoModule) {
+                    const dt = 0.002 * this.timeMultiplier; // Timestep with multiplier
+                    this.mujocoModule._mj_step(this.mjModel, this.mjData);
+                    this.simulationTime += dt;
+                    this.updateVisualization();
+                }
+                
+                // Update tracking camera
+                if (this.cameraMode === 'tracking' && this.trackingBody) {
+                    const box = new THREE.Box3().setFromObject(this.trackingBody);
+                    const center = box.getCenter(new THREE.Vector3());
+                    this.controls.target.lerp(center, 0.1);
+                }
+                
+                // Update controls
+                this.controls.update();
+                
+                // Render
+                if (this.composer) {
+                    this.composer.render();
+                } else {
+                    this.renderer.render(this.scene, this.camera);
+                }
+                
+                // Update depth buffer if visible
+                const depthCanvas = document.getElementById('depth-buffer');
+                if (depthCanvas.style.display === 'block') {
+                    this.renderDepthBuffer();
+                }
+                
+                // Calculate CPU time
+                this.cpuTime = performance.now() - startTime;
+                
+                // Update stats
+                this.updateStats();
+                this.updateTimeDisplay();
+            }
+            
+            // Model loading placeholder
+            async loadModel() {
+                console.log('Model loading would be implemented here');
+                // This would integrate with the existing model loading system
+            }
+            
+            toggleGeomGroup(group) {
+                console.log('Toggle geom group:', group);
+                // Implementation would toggle visibility of geometry groups
+            }
+            
+            toggleSiteGroup(group) {
+                console.log('Toggle site group:', group);
+                // Implementation would toggle visibility of site groups
+            }
+            
+            previousCamera() {
+                // Cycle through fixed cameras
+                this.currentCameraIndex--;
+                if (this.currentCameraIndex < -1) {
+                    this.currentCameraIndex = this.fixedCameras.length - 1;
+                }
+                this.updateCameraMode();
+            }
+            
+            nextCamera() {
+                // Cycle through fixed cameras
+                this.currentCameraIndex++;
+                if (this.currentCameraIndex >= this.fixedCameras.length) {
+                    this.currentCameraIndex = -1;
+                }
+                this.updateCameraMode();
+            }
+            
+            updateCameraMode() {
+                if (this.currentCameraIndex === -1) {
+                    this.cameraMode = 'free';
+                    document.getElementById('camera-name').textContent = 'Free';
+                } else {
+                    this.cameraMode = 'fixed';
+                    const camName = `Camera ${this.currentCameraIndex + 1}`;
+                    document.getElementById('camera-name').textContent = camName;
+                    // Would apply fixed camera transform here
+                }
+            }
+        }
+        
+        // Initialize viewer
+        const dmControl = new DMControlViewer();
+        
+        // Make it globally accessible for button clicks
+        window.dmControl = dmControl;
+    </script>
+</body>
+</html>

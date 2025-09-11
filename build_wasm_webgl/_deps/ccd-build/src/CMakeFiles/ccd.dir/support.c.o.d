@@ -1,0 +1,25 @@
+_deps/ccd-build/src/CMakeFiles/ccd.dir/support.c.o: \
+  /home/rohith/c/mujoco/build_wasm_webgl/_deps/ccd-src/src/support.c \
+  /home/rohith/c/mujoco/build_wasm_webgl/_deps/ccd-src/src/support.h \
+  /home/rohith/c/mujoco/build_wasm_webgl/_deps/ccd-src/src/ccd/ccd.h \
+  /home/rohith/c/mujoco/build_wasm_webgl/_deps/ccd-src/src/ccd/vec3.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/emscripten/cache/sysroot/include/compat/math.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/emscripten/cache/sysroot/include/math.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/emscripten/cache/sysroot/include/features.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/emscripten/cache/sysroot/include/bits/alltypes.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/lib/clang/22/include/float.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/emscripten/cache/sysroot/include/float.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/emscripten/cache/sysroot/include/compat/stdlib.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/emscripten/cache/sysroot/include/stdlib.h \
+  /home/rohith/c/mujoco/build_wasm_webgl/_deps/ccd-src/src/ccd/compiler.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/lib/clang/22/include/stddef.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/emscripten/cache/sysroot/include/stddef.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/lib/clang/22/include/__stddef_header_macro.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/lib/clang/22/include/__stddef_ptrdiff_t.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/lib/clang/22/include/__stddef_size_t.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/lib/clang/22/include/__stddef_wchar_t.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/lib/clang/22/include/__stddef_null.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/lib/clang/22/include/__stddef_max_align_t.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/lib/clang/22/include/__stddef_offsetof.h \
+  /home/rohith/c/mujoco/build_wasm_webgl/_deps/ccd-build/src/ccd/config.h \
+  /home/rohith/c/mujoco/build_wasm_webgl/_deps/ccd-src/src/ccd/ccd_export.h

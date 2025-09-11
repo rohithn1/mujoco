@@ -1,0 +1,14 @@
+# Target labels
+ tinyobjloader-populate
+# Source files and their labels
+/mnt/c/Users/Rohith/mujoco/build_wasm_render/_deps/tinyobjloader-subbuild/CMakeFiles/tinyobjloader-populate
+/mnt/c/Users/Rohith/mujoco/build_wasm_render/_deps/tinyobjloader-subbuild/CMakeFiles/tinyobjloader-populate.rule
+/mnt/c/Users/Rohith/mujoco/build_wasm_render/_deps/tinyobjloader-subbuild/CMakeFiles/tinyobjloader-populate-complete.rule
+/mnt/c/Users/Rohith/mujoco/build_wasm_render/_deps/tinyobjloader-subbuild/tinyobjloader-populate-prefix/src/tinyobjloader-populate-stamp/tinyobjloader-populate-build.rule
+/mnt/c/Users/Rohith/mujoco/build_wasm_render/_deps/tinyobjloader-subbuild/tinyobjloader-populate-prefix/src/tinyobjloader-populate-stamp/tinyobjloader-populate-configure.rule
+/mnt/c/Users/Rohith/mujoco/build_wasm_render/_deps/tinyobjloader-subbuild/tinyobjloader-populate-prefix/src/tinyobjloader-populate-stamp/tinyobjloader-populate-download.rule
+/mnt/c/Users/Rohith/mujoco/build_wasm_render/_deps/tinyobjloader-subbuild/tinyobjloader-populate-prefix/src/tinyobjloader-populate-stamp/tinyobjloader-populate-install.rule
+/mnt/c/Users/Rohith/mujoco/build_wasm_render/_deps/tinyobjloader-subbuild/tinyobjloader-populate-prefix/src/tinyobjloader-populate-stamp/tinyobjloader-populate-mkdir.rule
+/mnt/c/Users/Rohith/mujoco/build_wasm_render/_deps/tinyobjloader-subbuild/tinyobjloader-populate-prefix/src/tinyobjloader-populate-stamp/tinyobjloader-populate-patch_disconnected.rule
+/mnt/c/Users/Rohith/mujoco/build_wasm_render/_deps/tinyobjloader-subbuild/tinyobjloader-populate-prefix/src/tinyobjloader-populate-stamp/tinyobjloader-populate-test.rule
+/mnt/c/Users/Rohith/mujoco/build_wasm_render/_deps/tinyobjloader-subbuild/tinyobjloader-populate-prefix/src/tinyobjloader-populate-stamp/tinyobjloader-populate-update_disconnected.rule

@@ -1,0 +1,1 @@
+/usr/bin/emcc -O3 -DNDEBUG -flto=thin  -lm @CMakeFiles/qvoronoi.dir/objects1.rsp -o ../../bin/qvoronoi.js @CMakeFiles/qvoronoi.dir/linkLibs.rsp

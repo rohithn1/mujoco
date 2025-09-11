@@ -1,0 +1,1 @@
+/usr/bin/emcc -O3 -DNDEBUG -flto=thin  -lm @CMakeFiles/qdelaunay.dir/objects1.rsp -o ../../bin/qdelaunay.js @CMakeFiles/qdelaunay.dir/linkLibs.rsp

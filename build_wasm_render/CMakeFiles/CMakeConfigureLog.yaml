@@ -1,0 +1,546 @@
+
+---
+events:
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/usr/share/cmake-3.28/Modules/CMakeDetermineSystem.cmake:228 (message)"
+      - "CMakeLists.txt:29 (project)"
+    message: |
+      The target system is: Emscripten - 1 - x86
+      The host system is: Linux - 5.15.167.4-microsoft-standard-WSL2 - x86_64
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/usr/share/cmake-3.28/Modules/Internal/CheckSourceCompiles.cmake:101 (try_compile)"
+      - "/usr/share/cmake-3.28/Modules/CheckCSourceCompiles.cmake:52 (cmake_check_source_compiles)"
+      - "cmake/CheckAvxSupport.cmake:34 (check_c_source_compiles)"
+      - "cmake/MujocoOptions.cmake:76 (get_avx_compile_options)"
+      - "CMakeLists.txt:81 (include)"
+    checks:
+      - "Performing Test CAN_BUILD_AVX"
+    directories:
+      source: "/home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CMakeScratch/TryCompile-gkBtee"
+      binary: "/home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CMakeScratch/TryCompile-gkBtee"
+    cmakeVariables:
+      CMAKE_CXX_COMPILER_CLANG_SCAN_DEPS: "CMAKE_CXX_COMPILER_CLANG_SCAN_DEPS-NOTFOUND"
+      CMAKE_C_FLAGS: ""
+      CMAKE_C_FLAGS_DEBUG: "-g"
+      CMAKE_EXE_LINKER_FLAGS: " -lm"
+      CMAKE_MODULE_PATH: "/usr/share/emscripten/cmake/Modules;/usr/share/emscripten/cmake/Modules;/usr/share/emscripten/cmake/Modules;/usr/share/emscripten/cmake/Modules;/usr/share/emscripten/cmake/Modules;/home/rohith/c/mujoco/cmake"
+      CMAKE_POSITION_INDEPENDENT_CODE: "ON"
+    buildResult:
+      variable: "CAN_BUILD_AVX"
+      cached: true
+      stdout: |
+        Change Dir: '/home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CMakeScratch/TryCompile-gkBtee'
+        
+        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_0be2c/fast
+        /usr/bin/gmake  -f CMakeFiles/cmTC_0be2c.dir/build.make CMakeFiles/cmTC_0be2c.dir/build
+        gmake[1]: Entering directory '/mnt/c/Users/Rohith/mujoco/build_wasm_render/CMakeFiles/CMakeScratch/TryCompile-gkBtee'
+        Building C object CMakeFiles/cmTC_0be2c.dir/src.c.o
+        /usr/bin/emcc -DCAN_BUILD_AVX  -mavx -std=c11 -fPIE -MD -MT CMakeFiles/cmTC_0be2c.dir/src.c.o -MF CMakeFiles/cmTC_0be2c.dir/src.c.o.d -o CMakeFiles/cmTC_0be2c.dir/src.c.o -c /home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CMakeScratch/TryCompile-gkBtee/src.c
+        emcc: error: Passing any of -msse, -msse2, -msse3, -mssse3, -msse4.1, -msse4.2, -mavx, -mfpu=neon flags also requires passing -msimd128!
+        gmake[1]: *** [CMakeFiles/cmTC_0be2c.dir/build.make:79: CMakeFiles/cmTC_0be2c.dir/src.c.o] Error 1
+        gmake[1]: Leaving directory '/mnt/c/Users/Rohith/mujoco/build_wasm_render/CMakeFiles/CMakeScratch/TryCompile-gkBtee'
+        gmake: *** [Makefile:127: cmTC_0be2c/fast] Error 2
+        
+      exitCode: 2
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/usr/share/cmake-3.28/Modules/Internal/CheckSourceCompiles.cmake:101 (try_compile)"
+      - "/usr/share/cmake-3.28/Modules/CheckCSourceCompiles.cmake:52 (cmake_check_source_compiles)"
+      - "cmake/MujocoLinkOptions.cmake:38 (check_c_source_compiles)"
+      - "cmake/MujocoOptions.cmake:85 (get_mujoco_extra_link_options)"
+      - "CMakeLists.txt:81 (include)"
+    checks:
+      - "Performing Test SUPPORTS_LLD"
+    directories:
+      source: "/home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CMakeScratch/TryCompile-pbuAQg"
+      binary: "/home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CMakeScratch/TryCompile-pbuAQg"
+    cmakeVariables:
+      CMAKE_CXX_COMPILER_CLANG_SCAN_DEPS: "CMAKE_CXX_COMPILER_CLANG_SCAN_DEPS-NOTFOUND"
+      CMAKE_C_FLAGS: ""
+      CMAKE_C_FLAGS_DEBUG: "-g"
+      CMAKE_EXE_LINKER_FLAGS: " -lm"
+      CMAKE_MODULE_PATH: "/usr/share/emscripten/cmake/Modules;/usr/share/emscripten/cmake/Modules;/usr/share/emscripten/cmake/Modules;/usr/share/emscripten/cmake/Modules;/usr/share/emscripten/cmake/Modules;/home/rohith/c/mujoco/cmake"
+      CMAKE_POSITION_INDEPENDENT_CODE: "ON"
+    buildResult:
+      variable: "SUPPORTS_LLD"
+      cached: true
+      stdout: |
+        Change Dir: '/home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CMakeScratch/TryCompile-pbuAQg'
+        
+        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_5f392/fast
+        gmake: Warning: File 'Makefile' has modification time 0.36 s in the future
+        /usr/bin/gmake  -f CMakeFiles/cmTC_5f392.dir/build.make CMakeFiles/cmTC_5f392.dir/build
+        gmake[1]: Entering directory '/mnt/c/Users/Rohith/mujoco/build_wasm_render/CMakeFiles/CMakeScratch/TryCompile-pbuAQg'
+        gmake[1]: Warning: File 'CMakeFiles/cmTC_5f392.dir/flags.make' has modification time 0.34 s in the future
+        Building C object CMakeFiles/cmTC_5f392.dir/src.c.o
+        /usr/bin/emcc -DSUPPORTS_LLD  -fuse-ld=lld -std=c11 -fPIE -MD -MT CMakeFiles/cmTC_5f392.dir/src.c.o -MF CMakeFiles/cmTC_5f392.dir/src.c.o.d -o CMakeFiles/cmTC_5f392.dir/src.c.o -c /home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CMakeScratch/TryCompile-pbuAQg/src.c
+        clang: warning: argument unused during compilation: '-fuse-ld=lld' [-Wunused-command-line-argument]
+        Linking C executable cmTC_5f392.js
+        /usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_5f392.dir/link.txt --verbose=1
+        /usr/bin/emcc  -fuse-ld=lld  -lm  @CMakeFiles/cmTC_5f392.dir/objects1.rsp -o cmTC_5f392.js 
+        gmake[1]: warning:  Clock skew detected.  Your build may be incomplete.
+        gmake[1]: Leaving directory '/mnt/c/Users/Rohith/mujoco/build_wasm_render/CMakeFiles/CMakeScratch/TryCompile-pbuAQg'
+        gmake: warning:  Clock skew detected.  Your build may be incomplete.
+        
+      exitCode: 0
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/usr/share/cmake-3.28/Modules/Internal/CheckSourceCompiles.cmake:101 (try_compile)"
+      - "/usr/share/cmake-3.28/Modules/CheckCSourceCompiles.cmake:52 (cmake_check_source_compiles)"
+      - "cmake/MujocoLinkOptions.cmake:50 (check_c_source_compiles)"
+      - "cmake/MujocoOptions.cmake:85 (get_mujoco_extra_link_options)"
+      - "CMakeLists.txt:81 (include)"
+    checks:
+      - "Performing Test SUPPORTS_GC_SECTIONS"
+    directories:
+      source: "/home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CMakeScratch/TryCompile-6AmUTa"
+      binary: "/home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CMakeScratch/TryCompile-6AmUTa"
+    cmakeVariables:
+      CMAKE_CXX_COMPILER_CLANG_SCAN_DEPS: "CMAKE_CXX_COMPILER_CLANG_SCAN_DEPS-NOTFOUND"
+      CMAKE_C_FLAGS: ""
+      CMAKE_C_FLAGS_DEBUG: "-g"
+      CMAKE_EXE_LINKER_FLAGS: " -lm"
+      CMAKE_MODULE_PATH: "/usr/share/emscripten/cmake/Modules;/usr/share/emscripten/cmake/Modules;/usr/share/emscripten/cmake/Modules;/usr/share/emscripten/cmake/Modules;/usr/share/emscripten/cmake/Modules;/home/rohith/c/mujoco/cmake"
+      CMAKE_POSITION_INDEPENDENT_CODE: "ON"
+    buildResult:
+      variable: "SUPPORTS_GC_SECTIONS"
+      cached: true
+      stdout: |
+        Change Dir: '/home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CMakeScratch/TryCompile-6AmUTa'
+        
+        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_5f682/fast
+        gmake: Warning: File 'Makefile' has modification time 0.33 s in the future
+        /usr/bin/gmake  -f CMakeFiles/cmTC_5f682.dir/build.make CMakeFiles/cmTC_5f682.dir/build
+        gmake[1]: Entering directory '/mnt/c/Users/Rohith/mujoco/build_wasm_render/CMakeFiles/CMakeScratch/TryCompile-6AmUTa'
+        gmake[1]: Warning: File 'CMakeFiles/cmTC_5f682.dir/flags.make' has modification time 0.32 s in the future
+        Building C object CMakeFiles/cmTC_5f682.dir/src.c.o
+        /usr/bin/emcc -DSUPPORTS_GC_SECTIONS  -fuse-ld=lld -std=c11 -fPIE -MD -MT CMakeFiles/cmTC_5f682.dir/src.c.o -MF CMakeFiles/cmTC_5f682.dir/src.c.o.d -o CMakeFiles/cmTC_5f682.dir/src.c.o -c /home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CMakeScratch/TryCompile-6AmUTa/src.c
+        clang: warning: argument unused during compilation: '-fuse-ld=lld' [-Wunused-command-line-argument]
+        Linking C executable cmTC_5f682.js
+        /usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_5f682.dir/link.txt --verbose=1
+        /usr/bin/emcc  -fuse-ld=lld  -lm  @CMakeFiles/cmTC_5f682.dir/objects1.rsp -o cmTC_5f682.js 
+        gmake[1]: warning:  Clock skew detected.  Your build may be incomplete.
+        gmake[1]: Leaving directory '/mnt/c/Users/Rohith/mujoco/build_wasm_render/CMakeFiles/CMakeScratch/TryCompile-6AmUTa'
+        gmake: warning:  Clock skew detected.  Your build may be incomplete.
+        
+      exitCode: 0
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/usr/share/cmake-3.28/Modules/CheckIncludeFile.cmake:90 (try_compile)"
+      - "build_wasm_render/_deps/qhull-src/build/CMakeModules/CheckLFS.cmake:19 (check_include_file)"
+      - "build_wasm_render/_deps/qhull-src/CMakeLists.txt:103 (check_lfs)"
+    checks:
+      - "Looking for sys/types.h"
+      - "mujoco::FindOrFetch: Using FetchContent to retrieve `qhull`"
+    directories:
+      source: "/home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CMakeScratch/TryCompile-sEkrgN"
+      binary: "/home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CMakeScratch/TryCompile-sEkrgN"
+    cmakeVariables:
+      CMAKE_CXX_COMPILER_CLANG_SCAN_DEPS: "CMAKE_CXX_COMPILER_CLANG_SCAN_DEPS-NOTFOUND"
+      CMAKE_C_FLAGS: ""
+      CMAKE_C_FLAGS_DEBUG: "-g"
+      CMAKE_EXE_LINKER_FLAGS: " -lm"
+      CMAKE_MODULE_PATH: "/usr/share/emscripten/cmake/Modules;/usr/share/emscripten/cmake/Modules;/usr/share/emscripten/cmake/Modules;/usr/share/emscripten/cmake/Modules;/usr/share/emscripten/cmake/Modules;/home/rohith/c/mujoco/cmake"
+      CMAKE_POSITION_INDEPENDENT_CODE: "ON"
+    buildResult:
+      variable: "HAVE_SYS_TYPES_H"
+      cached: true
+      stdout: |
+        Change Dir: '/home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CMakeScratch/TryCompile-sEkrgN'
+        
+        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_64e42/fast
+        gmake: Warning: File 'Makefile' has modification time 0.11 s in the future
+        /usr/bin/gmake  -f CMakeFiles/cmTC_64e42.dir/build.make CMakeFiles/cmTC_64e42.dir/build
+        gmake[1]: Entering directory '/mnt/c/Users/Rohith/mujoco/build_wasm_render/CMakeFiles/CMakeScratch/TryCompile-sEkrgN'
+        gmake[1]: Warning: File 'CMakeFiles/cmTC_64e42.dir/flags.make' has modification time 0.1 s in the future
+        Building C object CMakeFiles/cmTC_64e42.dir/CheckIncludeFile.c.o
+        /usr/bin/emcc -D_FILE_OFFSET_BITS=64 -D_LARGEFILE_SOURCE -D_LARGE_FILES -D__STDC_CONSTANT_MACROS -D__STDC_FORMAT_MACROS -D__STDC_LIMIT_MACROS  -std=c11 -fPIE -MD -MT CMakeFiles/cmTC_64e42.dir/CheckIncludeFile.c.o -MF CMakeFiles/cmTC_64e42.dir/CheckIncludeFile.c.o.d -o CMakeFiles/cmTC_64e42.dir/CheckIncludeFile.c.o -c /home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CMakeScratch/TryCompile-sEkrgN/CheckIncludeFile.c
+        Linking C executable cmTC_64e42.js
+        /usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_64e42.dir/link.txt --verbose=1
+        /usr/bin/emcc  -lm  @CMakeFiles/cmTC_64e42.dir/objects1.rsp -o cmTC_64e42.js 
+        gmake[1]: warning:  Clock skew detected.  Your build may be incomplete.
+        gmake[1]: Leaving directory '/mnt/c/Users/Rohith/mujoco/build_wasm_render/CMakeFiles/CMakeScratch/TryCompile-sEkrgN'
+        gmake: warning:  Clock skew detected.  Your build may be incomplete.
+        
+      exitCode: 0
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/usr/share/cmake-3.28/Modules/CheckIncludeFile.cmake:90 (try_compile)"
+      - "build_wasm_render/_deps/qhull-src/build/CMakeModules/CheckLFS.cmake:20 (check_include_file)"
+      - "build_wasm_render/_deps/qhull-src/CMakeLists.txt:103 (check_lfs)"
+    checks:
+      - "Looking for inttypes.h"
+      - "mujoco::FindOrFetch: Using FetchContent to retrieve `qhull`"
+    directories:
+      source: "/home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CMakeScratch/TryCompile-UI6rg6"
+      binary: "/home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CMakeScratch/TryCompile-UI6rg6"
+    cmakeVariables:
+      CMAKE_CXX_COMPILER_CLANG_SCAN_DEPS: "CMAKE_CXX_COMPILER_CLANG_SCAN_DEPS-NOTFOUND"
+      CMAKE_C_FLAGS: ""
+      CMAKE_C_FLAGS_DEBUG: "-g"
+      CMAKE_EXE_LINKER_FLAGS: " -lm"
+      CMAKE_MODULE_PATH: "/usr/share/emscripten/cmake/Modules;/usr/share/emscripten/cmake/Modules;/usr/share/emscripten/cmake/Modules;/usr/share/emscripten/cmake/Modules;/usr/share/emscripten/cmake/Modules;/home/rohith/c/mujoco/cmake"
+      CMAKE_POSITION_INDEPENDENT_CODE: "ON"
+    buildResult:
+      variable: "HAVE_INTTYPES_H"
+      cached: true
+      stdout: |
+        Change Dir: '/home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CMakeScratch/TryCompile-UI6rg6'
+        
+        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_0c3e0/fast
+        gmake: Warning: File 'Makefile' has modification time 0.09 s in the future
+        /usr/bin/gmake  -f CMakeFiles/cmTC_0c3e0.dir/build.make CMakeFiles/cmTC_0c3e0.dir/build
+        gmake[1]: Entering directory '/mnt/c/Users/Rohith/mujoco/build_wasm_render/CMakeFiles/CMakeScratch/TryCompile-UI6rg6'
+        gmake[1]: Warning: File 'CMakeFiles/cmTC_0c3e0.dir/flags.make' has modification time 0.077 s in the future
+        Building C object CMakeFiles/cmTC_0c3e0.dir/CheckIncludeFile.c.o
+        /usr/bin/emcc -D_FILE_OFFSET_BITS=64 -D_LARGEFILE_SOURCE -D_LARGE_FILES -D__STDC_CONSTANT_MACROS -D__STDC_FORMAT_MACROS -D__STDC_LIMIT_MACROS  -std=c11 -fPIE -MD -MT CMakeFiles/cmTC_0c3e0.dir/CheckIncludeFile.c.o -MF CMakeFiles/cmTC_0c3e0.dir/CheckIncludeFile.c.o.d -o CMakeFiles/cmTC_0c3e0.dir/CheckIncludeFile.c.o -c /home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CMakeScratch/TryCompile-UI6rg6/CheckIncludeFile.c
+        Linking C executable cmTC_0c3e0.js
+        /usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_0c3e0.dir/link.txt --verbose=1
+        /usr/bin/emcc  -lm  @CMakeFiles/cmTC_0c3e0.dir/objects1.rsp -o cmTC_0c3e0.js 
+        gmake[1]: warning:  Clock skew detected.  Your build may be incomplete.
+        gmake[1]: Leaving directory '/mnt/c/Users/Rohith/mujoco/build_wasm_render/CMakeFiles/CMakeScratch/TryCompile-UI6rg6'
+        gmake: warning:  Clock skew detected.  Your build may be incomplete.
+        
+      exitCode: 0
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/usr/share/cmake-3.28/Modules/CheckIncludeFile.cmake:90 (try_compile)"
+      - "build_wasm_render/_deps/qhull-src/build/CMakeModules/CheckLFS.cmake:21 (check_include_file)"
+      - "build_wasm_render/_deps/qhull-src/CMakeLists.txt:103 (check_lfs)"
+    checks:
+      - "Looking for stddef.h"
+      - "mujoco::FindOrFetch: Using FetchContent to retrieve `qhull`"
+    directories:
+      source: "/home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CMakeScratch/TryCompile-8NEqdb"
+      binary: "/home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CMakeScratch/TryCompile-8NEqdb"
+    cmakeVariables:
+      CMAKE_CXX_COMPILER_CLANG_SCAN_DEPS: "CMAKE_CXX_COMPILER_CLANG_SCAN_DEPS-NOTFOUND"
+      CMAKE_C_FLAGS: ""
+      CMAKE_C_FLAGS_DEBUG: "-g"
+      CMAKE_EXE_LINKER_FLAGS: " -lm"
+      CMAKE_MODULE_PATH: "/usr/share/emscripten/cmake/Modules;/usr/share/emscripten/cmake/Modules;/usr/share/emscripten/cmake/Modules;/usr/share/emscripten/cmake/Modules;/usr/share/emscripten/cmake/Modules;/home/rohith/c/mujoco/cmake"
+      CMAKE_POSITION_INDEPENDENT_CODE: "ON"
+    buildResult:
+      variable: "HAVE_STDDEF_H"
+      cached: true
+      stdout: |
+        Change Dir: '/home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CMakeScratch/TryCompile-8NEqdb'
+        
+        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_abe48/fast
+        gmake: Warning: File 'Makefile' has modification time 0.066 s in the future
+        /usr/bin/gmake  -f CMakeFiles/cmTC_abe48.dir/build.make CMakeFiles/cmTC_abe48.dir/build
+        gmake[1]: Entering directory '/mnt/c/Users/Rohith/mujoco/build_wasm_render/CMakeFiles/CMakeScratch/TryCompile-8NEqdb'
+        gmake[1]: Warning: File 'CMakeFiles/cmTC_abe48.dir/flags.make' has modification time 0.053 s in the future
+        Building C object CMakeFiles/cmTC_abe48.dir/CheckIncludeFile.c.o
+        /usr/bin/emcc -D_FILE_OFFSET_BITS=64 -D_LARGEFILE_SOURCE -D_LARGE_FILES -D__STDC_CONSTANT_MACROS -D__STDC_FORMAT_MACROS -D__STDC_LIMIT_MACROS  -std=c11 -fPIE -MD -MT CMakeFiles/cmTC_abe48.dir/CheckIncludeFile.c.o -MF CMakeFiles/cmTC_abe48.dir/CheckIncludeFile.c.o.d -o CMakeFiles/cmTC_abe48.dir/CheckIncludeFile.c.o -c /home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CMakeScratch/TryCompile-8NEqdb/CheckIncludeFile.c
+        Linking C executable cmTC_abe48.js
+        /usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_abe48.dir/link.txt --verbose=1
+        /usr/bin/emcc  -lm  @CMakeFiles/cmTC_abe48.dir/objects1.rsp -o cmTC_abe48.js 
+        gmake[1]: warning:  Clock skew detected.  Your build may be incomplete.
+        gmake[1]: Leaving directory '/mnt/c/Users/Rohith/mujoco/build_wasm_render/CMakeFiles/CMakeScratch/TryCompile-8NEqdb'
+        gmake: warning:  Clock skew detected.  Your build may be incomplete.
+        
+      exitCode: 0
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/usr/share/cmake-3.28/Modules/CheckIncludeFile.cmake:90 (try_compile)"
+      - "build_wasm_render/_deps/qhull-src/build/CMakeModules/CheckLFS.cmake:22 (check_include_file)"
+      - "build_wasm_render/_deps/qhull-src/CMakeLists.txt:103 (check_lfs)"
+    checks:
+      - "Looking for stdint.h"
+      - "mujoco::FindOrFetch: Using FetchContent to retrieve `qhull`"
+    directories:
+      source: "/home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CMakeScratch/TryCompile-ljEpTv"
+      binary: "/home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CMakeScratch/TryCompile-ljEpTv"
+    cmakeVariables:
+      CMAKE_CXX_COMPILER_CLANG_SCAN_DEPS: "CMAKE_CXX_COMPILER_CLANG_SCAN_DEPS-NOTFOUND"
+      CMAKE_C_FLAGS: ""
+      CMAKE_C_FLAGS_DEBUG: "-g"
+      CMAKE_EXE_LINKER_FLAGS: " -lm"
+      CMAKE_MODULE_PATH: "/usr/share/emscripten/cmake/Modules;/usr/share/emscripten/cmake/Modules;/usr/share/emscripten/cmake/Modules;/usr/share/emscripten/cmake/Modules;/usr/share/emscripten/cmake/Modules;/home/rohith/c/mujoco/cmake"
+      CMAKE_POSITION_INDEPENDENT_CODE: "ON"
+    buildResult:
+      variable: "HAVE_STDINT_H"
+      cached: true
+      stdout: |
+        Change Dir: '/home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CMakeScratch/TryCompile-ljEpTv'
+        
+        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_7a6cc/fast
+        gmake: Warning: File 'Makefile' has modification time 0.042 s in the future
+        /usr/bin/gmake  -f CMakeFiles/cmTC_7a6cc.dir/build.make CMakeFiles/cmTC_7a6cc.dir/build
+        gmake[1]: Entering directory '/mnt/c/Users/Rohith/mujoco/build_wasm_render/CMakeFiles/CMakeScratch/TryCompile-ljEpTv'
+        gmake[1]: Warning: File 'CMakeFiles/cmTC_7a6cc.dir/flags.make' has modification time 0.03 s in the future
+        Building C object CMakeFiles/cmTC_7a6cc.dir/CheckIncludeFile.c.o
+        /usr/bin/emcc -D_FILE_OFFSET_BITS=64 -D_LARGEFILE_SOURCE -D_LARGE_FILES -D__STDC_CONSTANT_MACROS -D__STDC_FORMAT_MACROS -D__STDC_LIMIT_MACROS  -std=c11 -fPIE -MD -MT CMakeFiles/cmTC_7a6cc.dir/CheckIncludeFile.c.o -MF CMakeFiles/cmTC_7a6cc.dir/CheckIncludeFile.c.o.d -o CMakeFiles/cmTC_7a6cc.dir/CheckIncludeFile.c.o -c /home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CMakeScratch/TryCompile-ljEpTv/CheckIncludeFile.c
+        Linking C executable cmTC_7a6cc.js
+        /usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_7a6cc.dir/link.txt --verbose=1
+        /usr/bin/emcc  -lm  @CMakeFiles/cmTC_7a6cc.dir/objects1.rsp -o cmTC_7a6cc.js 
+        gmake[1]: warning:  Clock skew detected.  Your build may be incomplete.
+        gmake[1]: Leaving directory '/mnt/c/Users/Rohith/mujoco/build_wasm_render/CMakeFiles/CMakeScratch/TryCompile-ljEpTv'
+        gmake: warning:  Clock skew detected.  Your build may be incomplete.
+        
+      exitCode: 0
+  -
+    kind: "try_run-v1"
+    backtrace:
+      - "/usr/share/emscripten/cmake/Modules/CheckTypeSize.cmake:124 (try_run)"
+      - "/usr/share/emscripten/cmake/Modules/CheckTypeSize.cmake:207 (__check_type_size_impl)"
+      - "build_wasm_render/_deps/qhull-src/build/CMakeModules/CheckLFS.cmake:25 (check_type_size)"
+      - "build_wasm_render/_deps/qhull-src/CMakeLists.txt:103 (check_lfs)"
+    checks:
+      - "mujoco::FindOrFetch: Using FetchContent to retrieve `qhull`"
+    directories:
+      source: "/home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CMakeTmp"
+      binary: "/home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CMakeTmp"
+    cmakeVariables:
+      CMAKE_CXX_COMPILER_CLANG_SCAN_DEPS: "CMAKE_CXX_COMPILER_CLANG_SCAN_DEPS-NOTFOUND"
+      CMAKE_C_FLAGS: ""
+      CMAKE_MODULE_PATH: "/usr/share/emscripten/cmake/Modules;/usr/share/emscripten/cmake/Modules;/usr/share/emscripten/cmake/Modules;/usr/share/emscripten/cmake/Modules;/usr/share/emscripten/cmake/Modules;/home/rohith/c/mujoco/cmake"
+      CMAKE_POSITION_INDEPENDENT_CODE: "ON"
+    buildResult:
+      variable: "HAVE_SIZEOF_OFF_T"
+      cached: true
+      stdout: |
+        Change Dir: '/home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CMakeTmp'
+        
+        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_e44cd/fast
+        gmake: Warning: File 'Makefile' has modification time 0.021 s in the future
+        /usr/bin/gmake  -f CMakeFiles/cmTC_e44cd.dir/build.make CMakeFiles/cmTC_e44cd.dir/build
+        gmake[1]: Entering directory '/mnt/c/Users/Rohith/mujoco/build_wasm_render/CMakeFiles/CMakeTmp'
+        gmake[1]: Warning: File 'CMakeFiles/cmTC_e44cd.dir/flags.make' has modification time 0.0087 s in the future
+        Building C object CMakeFiles/cmTC_e44cd.dir/SIZEOF_OFF_T.c.o
+        /usr/bin/emcc -D_FILE_OFFSET_BITS=64 -D_LARGEFILE_SOURCE -D_LARGE_FILES -D__STDC_CONSTANT_MACROS -D__STDC_FORMAT_MACROS -D__STDC_LIMIT_MACROS  -fPIE -MD -MT CMakeFiles/cmTC_e44cd.dir/SIZEOF_OFF_T.c.o -MF CMakeFiles/cmTC_e44cd.dir/SIZEOF_OFF_T.c.o.d -o CMakeFiles/cmTC_e44cd.dir/SIZEOF_OFF_T.c.o -c /home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CheckTypeSize/SIZEOF_OFF_T.c
+        Linking C executable cmTC_e44cd.js
+        /usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_e44cd.dir/link.txt --verbose=1
+        /usr/bin/emcc @CMakeFiles/cmTC_e44cd.dir/objects1.rsp -o cmTC_e44cd.js 
+        gmake[1]: warning:  Clock skew detected.  Your build may be incomplete.
+        gmake[1]: Leaving directory '/mnt/c/Users/Rohith/mujoco/build_wasm_render/CMakeFiles/CMakeTmp'
+        gmake: warning:  Clock skew detected.  Your build may be incomplete.
+        
+      exitCode: 0
+    runResult:
+      variable: "SIZEOF_OFF_T_run_result"
+      cached: true
+      stdout: |
+        /mnt/c/Users/Rohith/mujoco/build_wasm_render/CMakeFiles/CMakeTmp/cmTC_e44cd.js:146
+              throw ex;
+              ^
+        
+        TypeError: Failed to parse URL from /mnt/c/Users/Rohith/mujoco/build_wasm_render/CMakeFiles/CMakeTmp/cmTC_e44cd.wasm
+            at Object.fetch (node:internal/deps/undici/undici:11360:11) {
+          [cause]: TypeError [ERR_INVALID_URL]: Invalid URL
+              at new NodeError (node:internal/errors:405:5)
+              at new URL (node:internal/url:676:13)
+              at new Request (node:internal/deps/undici/undici:5055:25)
+              at fetch2 (node:internal/deps/undici/undici:9183:25)
+              at Object.fetch (node:internal/deps/undici/undici:11358:18)
+              at fetch (node:internal/process/pre_execution:281:25)
+              at instantiateAsync (/mnt/c/Users/Rohith/mujoco/build_wasm_render/CMakeFiles/CMakeTmp/cmTC_e44cd.js:1669:14)
+              at createWasm (/mnt/c/Users/Rohith/mujoco/build_wasm_render/CMakeFiles/CMakeTmp/cmTC_e44cd.js:1705:3)
+              at Object.<anonymous> (/mnt/c/Users/Rohith/mujoco/build_wasm_render/CMakeFiles/CMakeTmp/cmTC_e44cd.js:1850:11)
+              at Module._compile (node:internal/modules/cjs/loader:1356:14) {
+            input: '/mnt/c/Users/Rohith/mujoco/build_wasm_render/CMakeFiles/CMakeTmp/cmTC_e44cd.wasm',
+            code: 'ERR_INVALID_URL'
+          }
+        }
+        
+        Node.js v18.19.1
+      exitCode: 7
+  -
+    kind: "try_run-v1"
+    backtrace:
+      - "/usr/share/emscripten/cmake/Modules/CheckTypeSize.cmake:124 (try_run)"
+      - "/usr/share/emscripten/cmake/Modules/CheckTypeSize.cmake:207 (__check_type_size_impl)"
+      - "build_wasm_render/_deps/qhull-src/build/CMakeModules/CheckLFS.cmake:53 (check_type_size)"
+      - "build_wasm_render/_deps/qhull-src/CMakeLists.txt:103 (check_lfs)"
+    checks:
+      - "mujoco::FindOrFetch: Using FetchContent to retrieve `qhull`"
+    directories:
+      source: "/home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CMakeTmp"
+      binary: "/home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CMakeTmp"
+    cmakeVariables:
+      CMAKE_CXX_COMPILER_CLANG_SCAN_DEPS: "CMAKE_CXX_COMPILER_CLANG_SCAN_DEPS-NOTFOUND"
+      CMAKE_C_FLAGS: ""
+      CMAKE_MODULE_PATH: "/usr/share/emscripten/cmake/Modules;/usr/share/emscripten/cmake/Modules;/usr/share/emscripten/cmake/Modules;/usr/share/emscripten/cmake/Modules;/usr/share/emscripten/cmake/Modules;/home/rohith/c/mujoco/cmake"
+      CMAKE_POSITION_INDEPENDENT_CODE: "ON"
+    buildResult:
+      variable: "HAVE_SIZEOF_OFF64_T"
+      cached: true
+      stdout: |
+        Change Dir: '/home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CMakeTmp'
+        
+        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_75e81/fast
+        /usr/bin/gmake  -f CMakeFiles/cmTC_75e81.dir/build.make CMakeFiles/cmTC_75e81.dir/build
+        gmake[1]: Entering directory '/mnt/c/Users/Rohith/mujoco/build_wasm_render/CMakeFiles/CMakeTmp'
+        gmake[1]: Warning: File 'CMakeFiles/cmTC_75e81.dir/progress.make' has modification time 0.0032 s in the future
+        Building C object CMakeFiles/cmTC_75e81.dir/SIZEOF_OFF64_T.c.o
+        /usr/bin/emcc -D_FILE_OFFSET_BITS=64 -D_LARGEFILE_SOURCE -D_LARGE_FILES -D__STDC_CONSTANT_MACROS -D__STDC_FORMAT_MACROS -D__STDC_LIMIT_MACROS  -fPIE -MD -MT CMakeFiles/cmTC_75e81.dir/SIZEOF_OFF64_T.c.o -MF CMakeFiles/cmTC_75e81.dir/SIZEOF_OFF64_T.c.o.d -o CMakeFiles/cmTC_75e81.dir/SIZEOF_OFF64_T.c.o -c /home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CheckTypeSize/SIZEOF_OFF64_T.c
+        /home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CheckTypeSize/SIZEOF_OFF64_T.c:19:12: error: use of undeclared identifier 'off64_t'
+          ('0' + ((SIZE / 10000)%10)),
+                   ^
+        /home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CheckTypeSize/SIZEOF_OFF64_T.c:17:22: note: expanded from macro 'SIZE'
+        #define SIZE (sizeof(off64_t))
+                             ^
+        /home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CheckTypeSize/SIZEOF_OFF64_T.c:20:12: error: use of undeclared identifier 'off64_t'
+          ('0' + ((SIZE / 1000)%10)),
+                   ^
+        /home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CheckTypeSize/SIZEOF_OFF64_T.c:17:22: note: expanded from macro 'SIZE'
+        #define SIZE (sizeof(off64_t))
+                             ^
+        /home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CheckTypeSize/SIZEOF_OFF64_T.c:21:12: error: use of undeclared identifier 'off64_t'
+          ('0' + ((SIZE / 100)%10)),
+                   ^
+        /home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CheckTypeSize/SIZEOF_OFF64_T.c:17:22: note: expanded from macro 'SIZE'
+        #define SIZE (sizeof(off64_t))
+                             ^
+        /home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CheckTypeSize/SIZEOF_OFF64_T.c:22:12: error: use of undeclared identifier 'off64_t'
+          ('0' + ((SIZE / 10)%10)),
+                   ^
+        /home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CheckTypeSize/SIZEOF_OFF64_T.c:17:22: note: expanded from macro 'SIZE'
+        #define SIZE (sizeof(off64_t))
+                             ^
+        /home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CheckTypeSize/SIZEOF_OFF64_T.c:23:12: error: use of undeclared identifier 'off64_t'
+          ('0' +  (SIZE    % 10)),
+                   ^
+        /home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CheckTypeSize/SIZEOF_OFF64_T.c:17:22: note: expanded from macro 'SIZE'
+        #define SIZE (sizeof(off64_t))
+                             ^
+        /home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CheckTypeSize/SIZEOF_OFF64_T.c:39:10: error: use of undeclared identifier 'off64_t'
+          return SIZE;
+                 ^
+        /home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CheckTypeSize/SIZEOF_OFF64_T.c:17:22: note: expanded from macro 'SIZE'
+        #define SIZE (sizeof(off64_t))
+                             ^
+        6 errors generated.
+        emcc: error: '/usr/bin/clang-15 -target wasm32-unknown-emscripten -DEMSCRIPTEN -D__EMSCRIPTEN_major__=3 -D__EMSCRIPTEN_minor__=1 -D__EMSCRIPTEN_tiny__=6 -fignore-exceptions -fvisibility=default -mllvm -combiner-global-alias-analysis=false -mllvm -enable-emscripten-sjlj -mllvm -disable-lsr -D_LIBCPP_ABI_VERSION=2 -fno-threadsafe-statics -Werror=implicit-function-declaration -Xclang -iwithsysroot/include/SDL --sysroot=/usr/share/emscripten/cache/sysroot -Xclang -iwithsysroot/include/compat -D_FILE_OFFSET_BITS=64 -D_LARGEFILE_SOURCE -D_LARGE_FILES -D__STDC_CONSTANT_MACROS -D__STDC_FORMAT_MACROS -D__STDC_LIMIT_MACROS -fPIE -MD -MT CMakeFiles/cmTC_75e81.dir/SIZEOF_OFF64_T.c.o -MF CMakeFiles/cmTC_75e81.dir/SIZEOF_OFF64_T.c.o.d -c /home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CheckTypeSize/SIZEOF_OFF64_T.c -o CMakeFiles/cmTC_75e81.dir/SIZEOF_OFF64_T.c.o' failed (returned 1)
+        gmake[1]: *** [CMakeFiles/cmTC_75e81.dir/build.make:79: CMakeFiles/cmTC_75e81.dir/SIZEOF_OFF64_T.c.o] Error 1
+        gmake[1]: Leaving directory '/mnt/c/Users/Rohith/mujoco/build_wasm_render/CMakeFiles/CMakeTmp'
+        gmake: *** [Makefile:127: cmTC_75e81/fast] Error 2
+        
+      exitCode: 2
+    runResult:
+      variable: "SIZEOF_OFF64_T_run_result"
+      cached: true
+  -
+    kind: "try_run-v1"
+    backtrace:
+      - "/usr/share/emscripten/cmake/Modules/CheckTypeSize.cmake:124 (try_run)"
+      - "/usr/share/emscripten/cmake/Modules/CheckTypeSize.cmake:207 (__check_type_size_impl)"
+      - "build_wasm_render/_deps/qhull-src/build/CMakeModules/CheckLFS.cmake:83 (check_type_size)"
+      - "build_wasm_render/_deps/qhull-src/CMakeLists.txt:103 (check_lfs)"
+    checks:
+      - "mujoco::FindOrFetch: Using FetchContent to retrieve `qhull`"
+    directories:
+      source: "/home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CMakeTmp"
+      binary: "/home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CMakeTmp"
+    cmakeVariables:
+      CMAKE_CXX_COMPILER_CLANG_SCAN_DEPS: "CMAKE_CXX_COMPILER_CLANG_SCAN_DEPS-NOTFOUND"
+      CMAKE_C_FLAGS: ""
+      CMAKE_MODULE_PATH: "/usr/share/emscripten/cmake/Modules;/usr/share/emscripten/cmake/Modules;/usr/share/emscripten/cmake/Modules;/usr/share/emscripten/cmake/Modules;/usr/share/emscripten/cmake/Modules;/home/rohith/c/mujoco/cmake"
+      CMAKE_POSITION_INDEPENDENT_CODE: "ON"
+    buildResult:
+      variable: "HAVE_SIZEOF___INT64"
+      cached: true
+      stdout: |
+        Change Dir: '/home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CMakeTmp'
+        
+        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_6d0cd/fast
+        /usr/bin/gmake  -f CMakeFiles/cmTC_6d0cd.dir/build.make CMakeFiles/cmTC_6d0cd.dir/build
+        gmake[1]: Entering directory '/mnt/c/Users/Rohith/mujoco/build_wasm_render/CMakeFiles/CMakeTmp'
+        Building C object CMakeFiles/cmTC_6d0cd.dir/SIZEOF___INT64.c.o
+        /usr/bin/emcc -D_FILE_OFFSET_BITS=64 -D_LARGEFILE_SOURCE -D_LARGE_FILES -D__STDC_CONSTANT_MACROS -D__STDC_FORMAT_MACROS -D__STDC_LIMIT_MACROS  -fPIE -MD -MT CMakeFiles/cmTC_6d0cd.dir/SIZEOF___INT64.c.o -MF CMakeFiles/cmTC_6d0cd.dir/SIZEOF___INT64.c.o.d -o CMakeFiles/cmTC_6d0cd.dir/SIZEOF___INT64.c.o -c /home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CheckTypeSize/SIZEOF___INT64.c
+        /home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CheckTypeSize/SIZEOF___INT64.c:19:12: error: use of undeclared identifier '__int64'
+          ('0' + ((SIZE / 10000)%10)),
+                   ^
+        /home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CheckTypeSize/SIZEOF___INT64.c:17:22: note: expanded from macro 'SIZE'
+        #define SIZE (sizeof(__int64))
+                             ^
+        /home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CheckTypeSize/SIZEOF___INT64.c:20:12: error: use of undeclared identifier '__int64'
+          ('0' + ((SIZE / 1000)%10)),
+                   ^
+        /home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CheckTypeSize/SIZEOF___INT64.c:17:22: note: expanded from macro 'SIZE'
+        #define SIZE (sizeof(__int64))
+                             ^
+        /home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CheckTypeSize/SIZEOF___INT64.c:21:12: error: use of undeclared identifier '__int64'
+          ('0' + ((SIZE / 100)%10)),
+                   ^
+        /home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CheckTypeSize/SIZEOF___INT64.c:17:22: note: expanded from macro 'SIZE'
+        #define SIZE (sizeof(__int64))
+                             ^
+        /home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CheckTypeSize/SIZEOF___INT64.c:22:12: error: use of undeclared identifier '__int64'
+          ('0' + ((SIZE / 10)%10)),
+                   ^
+        /home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CheckTypeSize/SIZEOF___INT64.c:17:22: note: expanded from macro 'SIZE'
+        #define SIZE (sizeof(__int64))
+                             ^
+        /home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CheckTypeSize/SIZEOF___INT64.c:23:12: error: use of undeclared identifier '__int64'
+          ('0' +  (SIZE    % 10)),
+                   ^
+        /home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CheckTypeSize/SIZEOF___INT64.c:17:22: note: expanded from macro 'SIZE'
+        #define SIZE (sizeof(__int64))
+                             ^
+        /home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CheckTypeSize/SIZEOF___INT64.c:39:10: error: use of undeclared identifier '__int64'
+          return SIZE;
+                 ^
+        /home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CheckTypeSize/SIZEOF___INT64.c:17:22: note: expanded from macro 'SIZE'
+        #define SIZE (sizeof(__int64))
+                             ^
+        6 errors generated.
+        emcc: error: '/usr/bin/clang-15 -target wasm32-unknown-emscripten -DEMSCRIPTEN -D__EMSCRIPTEN_major__=3 -D__EMSCRIPTEN_minor__=1 -D__EMSCRIPTEN_tiny__=6 -fignore-exceptions -fvisibility=default -mllvm -combiner-global-alias-analysis=false -mllvm -enable-emscripten-sjlj -mllvm -disable-lsr -D_LIBCPP_ABI_VERSION=2 -fno-threadsafe-statics -Werror=implicit-function-declaration -Xclang -iwithsysroot/include/SDL --sysroot=/usr/share/emscripten/cache/sysroot -Xclang -iwithsysroot/include/compat -D_FILE_OFFSET_BITS=64 -D_LARGEFILE_SOURCE -D_LARGE_FILES -D__STDC_CONSTANT_MACROS -D__STDC_FORMAT_MACROS -D__STDC_LIMIT_MACROS -fPIE -MD -MT CMakeFiles/cmTC_6d0cd.dir/SIZEOF___INT64.c.o -MF CMakeFiles/cmTC_6d0cd.dir/SIZEOF___INT64.c.o.d -c /home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CheckTypeSize/SIZEOF___INT64.c -o CMakeFiles/cmTC_6d0cd.dir/SIZEOF___INT64.c.o' failed (returned 1)
+        gmake[1]: *** [CMakeFiles/cmTC_6d0cd.dir/build.make:79: CMakeFiles/cmTC_6d0cd.dir/SIZEOF___INT64.c.o] Error 1
+        gmake[1]: Leaving directory '/mnt/c/Users/Rohith/mujoco/build_wasm_render/CMakeFiles/CMakeTmp'
+        gmake: *** [Makefile:127: cmTC_6d0cd/fast] Error 2
+        
+      exitCode: 2
+    runResult:
+      variable: "SIZEOF___INT64_run_result"
+      cached: true
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/usr/share/cmake-3.28/Modules/Internal/CheckSourceCompiles.cmake:101 (try_compile)"
+      - "/usr/share/cmake-3.28/Modules/Internal/CheckCompilerFlag.cmake:18 (cmake_check_source_compiles)"
+      - "/usr/share/cmake-3.28/Modules/CheckCXXCompilerFlag.cmake:34 (cmake_check_compiler_flag)"
+      - "build_wasm_render/_deps/ccd-src/src/CMakeLists.txt:75 (check_cxx_compiler_flag)"
+      - "build_wasm_render/_deps/ccd-src/src/CMakeLists.txt:79 (check_compiler_visibility)"
+    checks:
+      - "Performing Test COMPILER_SUPPORTS_VISIBILITY"
+      - "mujoco::FindOrFetch: Using FetchContent to retrieve `ccd`"
+    directories:
+      source: "/home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CMakeScratch/TryCompile-GB97yO"
+      binary: "/home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CMakeScratch/TryCompile-GB97yO"
+    cmakeVariables:
+      CMAKE_CXX_COMPILER_CLANG_SCAN_DEPS: "CMAKE_CXX_COMPILER_CLANG_SCAN_DEPS-NOTFOUND"
+      CMAKE_CXX_FLAGS: ""
+      CMAKE_CXX_FLAGS_DEBUG: "-g"
+      CMAKE_EXE_LINKER_FLAGS: " -lm"
+      CMAKE_MODULE_PATH: "/usr/share/emscripten/cmake/Modules;/usr/share/emscripten/cmake/Modules;/usr/share/emscripten/cmake/Modules;/usr/share/emscripten/cmake/Modules;/usr/share/emscripten/cmake/Modules;/home/rohith/c/mujoco/cmake"
+      CMAKE_POSITION_INDEPENDENT_CODE: "ON"
+    buildResult:
+      variable: "COMPILER_SUPPORTS_VISIBILITY"
+      cached: true
+      stdout: |
+        Change Dir: '/home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CMakeScratch/TryCompile-GB97yO'
+        
+        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_4201f/fast
+        /usr/bin/gmake  -f CMakeFiles/cmTC_4201f.dir/build.make CMakeFiles/cmTC_4201f.dir/build
+        gmake[1]: Entering directory '/mnt/c/Users/Rohith/mujoco/build_wasm_render/CMakeFiles/CMakeScratch/TryCompile-GB97yO'
+        Building CXX object CMakeFiles/cmTC_4201f.dir/src.cxx.o
+        /usr/bin/em++ -DCOMPILER_SUPPORTS_VISIBILITY  -std=c++17 -fPIE   -fvisibility=hidden -MD -MT CMakeFiles/cmTC_4201f.dir/src.cxx.o -MF CMakeFiles/cmTC_4201f.dir/src.cxx.o.d -o CMakeFiles/cmTC_4201f.dir/src.cxx.o -c /home/rohith/c/mujoco/build_wasm_render/CMakeFiles/CMakeScratch/TryCompile-GB97yO/src.cxx
+        Linking CXX executable cmTC_4201f.js
+        /usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_4201f.dir/link.txt --verbose=1
+        /usr/bin/em++  -lm  @CMakeFiles/cmTC_4201f.dir/objects1.rsp -o cmTC_4201f.js 
+        gmake[1]: Leaving directory '/mnt/c/Users/Rohith/mujoco/build_wasm_render/CMakeFiles/CMakeScratch/TryCompile-GB97yO'
+        
+      exitCode: 0
+...

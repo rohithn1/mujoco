@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MuJoCo Direct WebAssembly Rendering</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background: #1a1a1a;
+            color: #fff;
+            display: flex;
+            height: 100vh;
+        }
+        
+        #canvas-container {
+            flex: 1;
+            position: relative;
+            background: #2a2a2a;
+        }
+        
+        canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        
+        #control-panel {
+            width: 300px;
+            background: #333;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        h2 {
+            margin-top: 0;
+            color: #667eea;
+        }
+        
+        select, button {
+            width: 100%;
+            padding: 8px;
+            margin: 5px 0;
+            background: #444;
+            color: #fff;
+            border: 1px solid #555;
+            border-radius: 4px;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        button:hover {
+            opacity: 0.9;
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .status {
+            padding: 10px;
+            background: #2a2a2a;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        
+        #fps {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(0,0,0,0.7);
+            padding: 5px 10px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div id="canvas-container">
+        <canvas id="renderCanvas"></canvas>
+        <div id="fps">FPS: 0</div>
+    </div>
+    
+    <div id="control-panel">
+        <h2>🤖 MuJoCo Direct Render</h2>
+        
+        <div class="status" id="status">Initializing...</div>
+        
+        <select id="model-select">
+            <option value="">-- Loading models --</option>
+        </select>
+        
+        <select id="file-select">
+            <option value="">-- Select model first --</option>
+        </select>
+        
+        <button onclick="loadSelectedModel()">Load Model</button>
+        <button id="simulate-btn" onclick="toggleSimulation()" disabled>▶ Simulate</button>
+        <button onclick="resetModel()" disabled id="reset-btn">Reset</button>
+        
+        <h3>Camera Controls</h3>
+        <p style="font-size: 12px; color: #888;">
+            • Left click + drag: Rotate<br>
+            • Right click + drag: Pan<br>
+            • Scroll: Zoom
+        </p>
+    </div>
+
+    <script>
+        // Global variables
+        let Module = null;
+        let mjModel = null;
+        let mjData = null;
+        let mjvScene = null;
+        let mjvCamera = null;
+        let mjvOption = null;
+        let mjrContext = null;
+        let mjrRect = null;
+        
+        let canvas = null;
+        let gl = null;
+        let isSimulating = false;
+        let animationId = null;
+        
+        // Camera state
+        let camera = {
+            distance: 3.0,
+            azimuth: 135,
+            elevation: -20,
+            lookat: [0, 0, 0.5]
+        };
+        
+        // Mouse state
+        let mouse = {
+            lastX: 0,
+            lastY: 0,
+            button: -1
+        };
+        
+        // FPS counter
+        let frameCount = 0;
+        let lastTime = performance.now();
+        
+        const MODEL_SERVER = window.location.origin.includes('8001') ? '' : 'http://localhost:8001';
+        
+        // Initialize MuJoCo WebAssembly
+        async function initMuJoCo() {
+            const status = document.getElementById('status');
+            status.textContent = 'Loading MuJoCo WebAssembly...';
+            
+            return new Promise((resolve) => {
+                // Create Module object with configurations
+                window.Module = {
+                    locateFile: (path, prefix) => {
+                        if (path.endsWith('.wasm')) {
+                            return 'https://cdn.jsdelivr.net/npm/mujoco@3.1.1/dist/mujoco.wasm';
+                        }
+                        return prefix + path;
+                    },
+                    onRuntimeInitialized: function() {
+                        console.log('MuJoCo WASM Runtime initialized');
+                        Module = this;
+                        
+                        // Check available functions
+                        const mjFunctions = Object.keys(Module).filter(k => k.startsWith('_mj'));
+                        console.log('Available MuJoCo functions:', mjFunctions.length);
+                        
+                        status.textContent = 'MuJoCo WebAssembly ready!';
+                        resolve(true);
+                    },
+                    canvas: (() => {
+                        canvas = document.getElementById('renderCanvas');
+                        return canvas;
+                    })()
+                };
+                
+                // Load MuJoCo script
+                const script = document.createElement('script');
+                script.src = 'https://cdn.jsdelivr.net/npm/mujoco@3.1.1/dist/mujoco.js';
+                script.onerror = () => {
+                    status.textContent = 'Failed to load MuJoCo';
+                    resolve(false);
+                };
+                document.body.appendChild(script);
+            });
+        }
+        
+        // Load model list
+        async function loadModels() {
+            try {
+                const response = await fetch(MODEL_SERVER + '/models');
+                const models = await response.json();
+                
+                const select = document.getElementById('model-select');
+                select.innerHTML = '<option value="">-- Select a model --</option>';
+                
+                models.forEach(model => {
+                    const option = document.createElement('option');
+                    option.value = model;
+                    option.textContent = model;
+                    select.appendChild(option);
+                });
+                
+                select.onchange = async (e) => {
+                    await loadModelFiles(e.target.value);
+                };
+            } catch (error) {
+                console.error('Failed to load models:', error);
+            }
+        }
+        
+        // Load model files
+        async function loadModelFiles(modelName) {
+            if (!modelName) return;
+            
+            try {
+                const response = await fetch(MODEL_SERVER + '/models/' + modelName);
+                const data = await response.json();
+                
+                const select = document.getElementById('file-select');
+                select.innerHTML = '<option value="">-- Select a file --</option>';
+                
+                if (data.xml_files) {
+                    data.xml_files.forEach(file => {
+                        const option = document.createElement('option');
+                        option.value = file;
+                        option.textContent = file;
+                        select.appendChild(option);
+                    });
+                }
+            } catch (error) {
+                console.error('Failed to load files:', error);
+            }
+        }
+        
+        // Load selected model
+        async function loadSelectedModel() {
+            const modelName = document.getElementById('model-select').value;
+            const fileName = document.getElementById('file-select').value;
+            
+            if (!modelName || !fileName || !Module) {
+                alert('Please select a model and file');
+                return;
+            }
+            
+            const status = document.getElementById('status');
+            
+            try {
+                status.textContent = 'Loading model...';
+                
+                // Clean up previous model
+                if (mjData) {
+                    Module._mj_deleteData(mjData);
+                    mjData = null;
+                }
+                if (mjModel) {
+                    Module._mj_deleteModel(mjModel);
+                    mjModel = null;
+                }
+                
+                // Fetch XML
+                const xmlResponse = await fetch(`${MODEL_SERVER}/models/${modelName}/${fileName}`);
+                const xmlText = await xmlResponse.text();
+                
+                // Allocate error buffer
+                const errorBufSize = 2048;
+                const errorPtr = Module._malloc(errorBufSize);
+                
+                // Load XML into MuJoCo
+                const xmlPtr = Module.allocateUTF8(xmlText);
+                mjModel = Module._mj_loadXML(xmlPtr, 0, errorPtr, errorBufSize);
+                Module._free(xmlPtr);
+                
+                if (!mjModel) {
+                    const errorMsg = Module.UTF8ToString(errorPtr);
+                    Module._free(errorPtr);
+                    throw new Error('Failed to load model: ' + errorMsg);
+                }
+                
+                Module._free(errorPtr);
+                
+                // Create data
+                mjData = Module._mj_makeData(mjModel);
+                
+                // Initialize visualization structures
+                initVisualization();
+                
+                status.textContent = `Loaded: ${modelName}/${fileName}`;
+                
+                // Enable controls
+                document.getElementById('simulate-btn').disabled = false;
+                document.getElementById('reset-btn').disabled = false;
+                
+                // Render initial frame
+                renderFrame();
+                
+            } catch (error) {
+                console.error('Error loading model:', error);
+                status.textContent = 'Error: ' + error.message;
+            }
+        }
+        
+        // Initialize visualization structures
+        function initVisualization() {
+            if (!Module || !mjModel) return;
+            
+            // Get canvas and setup WebGL
+            canvas = document.getElementById('renderCanvas');
+            
+            // Resize canvas
+            const container = document.getElementById('canvas-container');
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientHeight;
+            
+            // Initialize OpenGL context (if mjr functions are available)
+            if (Module._mjr_defaultContext) {
+                mjrContext = Module._mjr_defaultContext(mjModel);
+            }
+            
+            // Initialize scene
+            if (Module._mjv_defaultScene) {
+                mjvScene = Module._mjv_defaultScene(mjModel);
+            }
+            
+            // Initialize camera
+            if (Module._mjv_defaultCamera) {
+                mjvCamera = Module._mjv_defaultCamera(mjModel);
+            }
+            
+            // Initialize options
+            if (Module._mjv_defaultOption) {
+                mjvOption = Module._mjv_defaultOption();
+            }
+            
+            // Setup mouse controls
+            setupMouseControls();
+        }
+        
+        // Render a frame
+        function renderFrame() {
+            if (!Module || !mjModel || !mjData) return;
+            
+            try {
+                // Forward dynamics
+                Module._mj_forward(mjModel, mjData);
+                
+                // Update visualization (if mjv functions available)
+                if (Module._mjv_updateScene && mjvScene) {
+                    Module._mjv_updateScene(
+                        mjModel, mjData, mjvOption, 
+                        null, mjvCamera, 0, mjvScene
+                    );
+                }
+                
+                // Render (if mjr functions available)
+                if (Module._mjr_render && mjrContext && mjvScene) {
+                    // Setup viewport
+                    const viewport = {
+                        left: 0,
+                        bottom: 0,
+                        width: canvas.width,
+                        height: canvas.height
+                    };
+                    
+                    Module._mjr_render(viewport, mjvScene, mjrContext);
+                }
+                
+                // Fallback: Just clear canvas if render functions not available
+                if (!Module._mjr_render && canvas) {
+                    const ctx = canvas.getContext('2d');
+                    if (ctx) {
+                        ctx.fillStyle = '#2a2a2a';
+                        ctx.fillRect(0, 0, canvas.width, canvas.height);
+                        ctx.fillStyle = '#fff';
+                        ctx.font = '20px Arial';
+                        ctx.textAlign = 'center';
+                        ctx.fillText('Model loaded - Rendering not available', canvas.width/2, canvas.height/2);
+                        ctx.font = '14px Arial';
+                        ctx.fillText('(WebAssembly render functions not found)', canvas.width/2, canvas.height/2 + 30);
+                    }
+                }
+                
+            } catch (error) {
+                console.error('Render error:', error);
+            }
+        }
+        
+        // Animation loop
+        function animate() {
+            if (!isSimulating) return;
+            
+            // Step simulation
+            if (Module && mjModel && mjData) {
+                Module._mj_step(mjModel, mjData);
+            }
+            
+            // Render
+            renderFrame();
+            
+            // Update FPS
+            frameCount++;
+            const now = performance.now();
+            if (now - lastTime > 1000) {
+                const fps = frameCount;
+                frameCount = 0;
+                lastTime = now;
+                document.getElementById('fps').textContent = `FPS: ${fps}`;
+            }
+            
+            animationId = requestAnimationFrame(animate);
+        }
+        
+        // Toggle simulation
+        function toggleSimulation() {
+            const btn = document.getElementById('simulate-btn');
+            
+            if (!isSimulating) {
+                isSimulating = true;
+                btn.textContent = '⏸ Pause';
+                animate();
+            } else {
+                isSimulating = false;
+                btn.textContent = '▶ Simulate';
+                if (animationId) {
+                    cancelAnimationFrame(animationId);
+                }
+            }
+        }
+        
+        // Reset model
+        function resetModel() {
+            if (Module && mjModel && mjData) {
+                Module._mj_resetData(mjModel, mjData);
+                renderFrame();
+            }
+        }
+        
+        // Setup mouse controls
+        function setupMouseControls() {
+            if (!canvas) return;
+            
+            canvas.addEventListener('mousedown', (e) => {
+                mouse.button = e.button;
+                mouse.lastX = e.clientX;
+                mouse.lastY = e.clientY;
+            });
+            
+            canvas.addEventListener('mousemove', (e) => {
+                if (mouse.button === -1) return;
+                
+                const dx = e.clientX - mouse.lastX;
+                const dy = e.clientY - mouse.lastY;
+                
+                if (mouse.button === 0) { // Left button - rotate
+                    camera.azimuth += dx * 0.5;
+                    camera.elevation -= dy * 0.5;
+                    camera.elevation = Math.max(-90, Math.min(90, camera.elevation));
+                } else if (mouse.button === 2) { // Right button - pan
+                    // Pan logic here
+                }
+                
+                mouse.lastX = e.clientX;
+                mouse.lastY = e.clientY;
+                
+                // Update camera in MuJoCo if functions available
+                if (Module && Module._mjv_moveCamera && mjvCamera) {
+                    // Update camera position
+                }
+                
+                if (!isSimulating) {
+                    renderFrame();
+                }
+            });
+            
+            canvas.addEventListener('mouseup', () => {
+                mouse.button = -1;
+            });
+            
+            canvas.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                camera.distance *= (e.deltaY > 0) ? 1.1 : 0.9;
+                camera.distance = Math.max(0.1, Math.min(100, camera.distance));
+                
+                if (!isSimulating) {
+                    renderFrame();
+                }
+            });
+            
+            // Prevent context menu
+            canvas.addEventListener('contextmenu', (e) => {
+                e.preventDefault();
+            });
+        }
+        
+        // Initialize on load
+        window.addEventListener('load', async () => {
+            const success = await initMuJoCo();
+            if (success) {
+                await loadModels();
+            }
+        });
+    </script>
+</body>
+</html>

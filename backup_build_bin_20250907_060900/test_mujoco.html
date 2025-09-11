@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>MuJoCo Module Test</title>
+</head>
+<body>
+    <h1>MuJoCo WebAssembly Test</h1>
+    <div id="status">Loading...</div>
+    <div id="output"></div>
+    
+    <script>
+        // Since we compiled with MODULARIZE=1 and EXPORT_NAME="MuJoCo", 
+        // the module is available as a function called MuJoCo
+        
+        async function loadMuJoCo() {
+            try {
+                document.getElementById('status').innerHTML = 'Initializing MuJoCo module...';
+                
+                // Check if Module is available directly (non-modularized build)
+                if (typeof Module !== 'undefined') {
+                    document.getElementById('status').innerHTML = 'Module found, waiting for initialization...';
+                    
+                    // If Module.calledRun is true, it's already initialized
+                    if (Module.calledRun) {
+                        onModuleReady(Module);
+                    } else {
+                        // Wait for it to initialize
+                        const originalOnRuntimeInitialized = Module.onRuntimeInitialized;
+                        Module.onRuntimeInitialized = function() {
+                            if (originalOnRuntimeInitialized) originalOnRuntimeInitialized();
+                            onModuleReady(Module);
+                        };
+                    }
+                } else if (typeof MuJoCo !== 'undefined') {
+                    // Modularized build
+                    const Module = await MuJoCo({
+                        onRuntimeInitialized: function() {
+                            document.getElementById('status').innerHTML = '✅ MuJoCo runtime initialized!';
+                            
+                            // List available functions
+                            const mjFunctions = Object.keys(Module).filter(k => k.startsWith('_mj_'));
+                            document.getElementById('output').innerHTML = 
+                                '<h3>Available MuJoCo Functions (' + mjFunctions.length + '):</h3>' +
+                                '<pre>' + mjFunctions.slice(0, 20).join('\n') + '</pre>';
+                            
+                            // Test basic functions
+                            if (Module._malloc && Module._free) {
+                                document.getElementById('output').innerHTML += '<p>✅ Memory functions available</p>';
+                            }
+                            
+                            if (Module._mj_loadXML) {
+                                document.getElementById('output').innerHTML += '<p>✅ mj_loadXML available</p>';
+                            }
+                            
+                            if (Module._mj_makeData) {
+                                document.getElementById('output').innerHTML += '<p>✅ mj_makeData available</p>';
+                            }
+                            
+                            // Make module globally available for testing
+                            window.Module = Module;
+                        },
+                        print: function(text) {
+                            console.log('MuJoCo:', text);
+                            document.getElementById('output').innerHTML += '<p>Output: ' + text + '</p>';
+                        },
+                        printErr: function(text) {
+                            console.error('MuJoCo Error:', text);
+                            document.getElementById('output').innerHTML += '<p style="color:red">Error: ' + text + '</p>';
+                        }
+                    });
+                } else {
+                    document.getElementById('status').innerHTML = '❌ MuJoCo module not found. Make sure mujoco.js loaded correctly.';
+                }
+            } catch (error) {
+                document.getElementById('status').innerHTML = '❌ Error loading MuJoCo: ' + error.message;
+                console.error('Error:', error);
+            }
+        }
+        
+        function onModuleReady(Module) {
+            document.getElementById('status').innerHTML = '✅ MuJoCo runtime initialized!';
+            
+            // List available functions
+            const mjFunctions = Object.keys(Module).filter(k => k.startsWith('_mj_'));
+            document.getElementById('output').innerHTML = 
+                '<h3>Available MuJoCo Functions (' + mjFunctions.length + '):</h3>' +
+                '<pre>' + mjFunctions.slice(0, 20).join('\n') + '</pre>';
+            
+            // Test basic functions
+            if (Module._malloc && Module._free) {
+                document.getElementById('output').innerHTML += '<p>✅ Memory functions available</p>';
+            }
+            
+            if (Module._mj_loadXML) {
+                document.getElementById('output').innerHTML += '<p>✅ mj_loadXML available</p>';
+            }
+            
+            if (Module._mj_makeData) {
+                document.getElementById('output').innerHTML += '<p>✅ mj_makeData available</p>';
+            }
+            
+            // Make module globally available for testing
+            window.Module = Module;
+        }
+        
+        // Error handling
+        window.addEventListener('error', function(e) {
+            document.getElementById('status').innerHTML = '❌ Error: ' + e.message;
+            console.error('Error:', e);
+        });
+    </script>
+    
+    <!-- Load MuJoCo -->
+    <script src="mujoco.js"></script>
+    
+    <script>
+        // Try to load after script is included
+        setTimeout(loadMuJoCo, 100);
+    </script>
+</body>
+</html>

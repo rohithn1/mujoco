@@ -1,0 +1,2 @@
+"emar" cr ../../lib/libsdf_plugin.a CMakeFiles/sdf_plugin.dir/sdf.cc.o CMakeFiles/sdf_plugin.dir/bolt.cc.o CMakeFiles/sdf_plugin.dir/bowl.cc.o CMakeFiles/sdf_plugin.dir/gear.cc.o CMakeFiles/sdf_plugin.dir/register.cc.o CMakeFiles/sdf_plugin.dir/nut.cc.o CMakeFiles/sdf_plugin.dir/torus.cc.o
+"emranlib" ../../lib/libsdf_plugin.a

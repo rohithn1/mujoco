@@ -1,0 +1,111 @@
+MuJoCo Web Viewer System Design
+================================
+
+┌─────────────────────────────────────────────────────────────────────────────────┐
+│                                USER INTERFACE                                  │
+│  ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐                │
+│  │   Model Select  │  │   File Select   │  │  Load Button    │                │
+│  │   Dropdown      │  │   Dropdown      │  │                 │                │
+│  └─────────────────┘  └─────────────────┘  └─────────────────┘                │
+└─────────────────────────────────────────────────────────────────────────────────┘
+                                        │
+                                        ▼
+┌─────────────────────────────────────────────────────────────────────────────────┐
+│                              SERVER LAYER                                      │
+│  ┌─────────────────────────────────────────────────────────────────────────┐    │
+│  │                    Python HTTP Server (serve_models.py)                │    │
+│  │  • Serves MuJoCo Menagerie models from filesystem                      │    │
+│  │  • Provides API endpoints:                                             │    │
+│  │    - /api/models → List available robot models                         │    │
+│  │    - /api/xml-files?model=<name> → List XML files for model            │    │
+│  │    - /models/<model>/<file> → Serve XML and asset files                │    │
+│  │  • Handles CORS for browser access                                     │    │
+│  └─────────────────────────────────────────────────────────────────────────┘    │
+└─────────────────────────────────────────────────────────────────────────────────┘
+                                        │
+                                        ▼
+┌─────────────────────────────────────────────────────────────────────────────────┐
+│                            CLIENT-SIDE PROCESSING                              │
+│  ┌─────────────────────────────────────────────────────────────────────────┐    │
+│  │                    1. XML Parsing & Asset Discovery                    │    │
+│  │  • Fetch XML file from server                                          │    │
+│  │  • Parse XML to extract:                                               │    │
+│  │    - Body hierarchy (positions, orientations)                          │    │
+│  │    - Asset references (STL/OBJ mesh files)                             │    │
+│  │    - Compiler settings (angle units, euler sequences)                  │    │
+│  │  • Build model structure tree                                          │    │
+│  └─────────────────────────────────────────────────────────────────────────┘    │
+│                                        │                                      │
+│                                        ▼                                      │
+│  ┌─────────────────────────────────────────────────────────────────────────┐    │
+│  │                    2. Asset Loading & 3D Model Building                │    │
+│  │  • Fetch mesh files (STL/OBJ) from server                              │    │
+│  │  • Load meshes using Three.js loaders (STLLoader, OBJLoader)           │    │
+│  │  • Apply transformations (position, rotation, scale)                    │    │
+│  │  • Build hierarchical Three.js scene graph                             │    │
+│  │  • Create body name to mesh mapping                                    │    │
+│  └─────────────────────────────────────────────────────────────────────────┘    │
+└─────────────────────────────────────────────────────────────────────────────────┘
+                                        │
+                                        ▼
+┌─────────────────────────────────────────────────────────────────────────────────┐
+│                          MUJOCO WEBASSEMBLY INTEGRATION                        │
+│  ┌─────────────────────────────────────────────────────────────────────────┐    │
+│  │                    3. MuJoCo Simulation Initialization                 │    │
+│  │  • Load MuJoCo WebAssembly module (mujoco.js)                          │    │
+│  │  • Mirror XML and assets into Emscripten virtual filesystem            │    │
+│  │  • Call mj_loadXML() to parse XML and create mjModel                   │    │
+│  │  • Call mj_makeData() to create simulation data structure              │    │
+│  │  • Build body name to index mapping for simulation updates             │    │
+│  └─────────────────────────────────────────────────────────────────────────┘    │
+│                                        │                                      │
+│                                        ▼                                      │
+│  ┌─────────────────────────────────────────────────────────────────────────┐    │
+│  │                    4. Physics Simulation Loop                          │    │
+│  │  • Call mj_step() to advance physics simulation                        │    │
+│  │  • Read simulation state from WebAssembly memory:                      │    │
+│  │    - Body positions: HEAPF64[xposPtr + bodyIndex * 3]                  │    │
+│  │    - Body orientations: HEAPF64[xquatPtr + bodyIndex * 4]              │    │
+│  │  • Update Three.js mesh positions and rotations                        │    │
+│  │  • Render updated scene                                                │    │
+│  └─────────────────────────────────────────────────────────────────────────┘    │
+└─────────────────────────────────────────────────────────────────────────────────┘
+                                        │
+                                        ▼
+┌─────────────────────────────────────────────────────────────────────────────────┐
+│                              THREE.JS RENDERING                                │
+│  ┌─────────────────────────────────────────────────────────────────────────┐    │
+│  │                    5. 3D Visualization & Rendering                     │    │
+│  │  • Three.js scene with camera, lights, and materials                   │    │
+│  │  • OrbitControls for user interaction                                  │    │
+│  │  • Real-time mesh position/rotation updates from simulation            │    │
+│  │  • Shadow mapping and lighting effects                                 │    │
+│  │  • Wireframe, axes, and joint visualization options                    │    │
+│  └─────────────────────────────────────────────────────────────────────────┘    │
+└─────────────────────────────────────────────────────────────────────────────────┘
+
+KEY DATA FLOW:
+==============
+
+1. User selects robot model → Server provides XML + assets
+2. Client parses XML → Extracts body hierarchy and mesh references  
+3. Client loads mesh files → Builds Three.js scene graph
+4. Client initializes MuJoCo → Creates physics simulation
+5. Simulation loop → Updates mesh positions from physics state
+6. Three.js renders → Displays animated 3D robot
+
+COORDINATE SYSTEM:
+==================
+- MuJoCo uses right-handed coordinate system
+- Three.js uses right-handed coordinate system  
+- XML positions/orientations are parsed and applied to Three.js meshes
+- Simulation state (positions/quaternions) is read from WebAssembly memory
+- Real-time updates sync physics state to visual representation
+
+TECHNICAL STACK:
+================
+- Frontend: HTML5, JavaScript, Three.js
+- Backend: Python HTTP server
+- Physics: MuJoCo WebAssembly (C++ compiled to WASM)
+- Models: MuJoCo Menagerie robot models
+- Assets: STL/OBJ mesh files

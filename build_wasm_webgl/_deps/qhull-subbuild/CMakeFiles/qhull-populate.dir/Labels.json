@@ -1,0 +1,46 @@
+{
+	"sources" : 
+	[
+		{
+			"file" : "/mnt/c/Users/Rohith/mujoco/build_wasm_webgl/_deps/qhull-subbuild/CMakeFiles/qhull-populate"
+		},
+		{
+			"file" : "/mnt/c/Users/Rohith/mujoco/build_wasm_webgl/_deps/qhull-subbuild/CMakeFiles/qhull-populate.rule"
+		},
+		{
+			"file" : "/mnt/c/Users/Rohith/mujoco/build_wasm_webgl/_deps/qhull-subbuild/CMakeFiles/qhull-populate-complete.rule"
+		},
+		{
+			"file" : "/mnt/c/Users/Rohith/mujoco/build_wasm_webgl/_deps/qhull-subbuild/qhull-populate-prefix/src/qhull-populate-stamp/qhull-populate-build.rule"
+		},
+		{
+			"file" : "/mnt/c/Users/Rohith/mujoco/build_wasm_webgl/_deps/qhull-subbuild/qhull-populate-prefix/src/qhull-populate-stamp/qhull-populate-configure.rule"
+		},
+		{
+			"file" : "/mnt/c/Users/Rohith/mujoco/build_wasm_webgl/_deps/qhull-subbuild/qhull-populate-prefix/src/qhull-populate-stamp/qhull-populate-download.rule"
+		},
+		{
+			"file" : "/mnt/c/Users/Rohith/mujoco/build_wasm_webgl/_deps/qhull-subbuild/qhull-populate-prefix/src/qhull-populate-stamp/qhull-populate-install.rule"
+		},
+		{
+			"file" : "/mnt/c/Users/Rohith/mujoco/build_wasm_webgl/_deps/qhull-subbuild/qhull-populate-prefix/src/qhull-populate-stamp/qhull-populate-mkdir.rule"
+		},
+		{
+			"file" : "/mnt/c/Users/Rohith/mujoco/build_wasm_webgl/_deps/qhull-subbuild/qhull-populate-prefix/src/qhull-populate-stamp/qhull-populate-patch_disconnected.rule"
+		},
+		{
+			"file" : "/mnt/c/Users/Rohith/mujoco/build_wasm_webgl/_deps/qhull-subbuild/qhull-populate-prefix/src/qhull-populate-stamp/qhull-populate-test.rule"
+		},
+		{
+			"file" : "/mnt/c/Users/Rohith/mujoco/build_wasm_webgl/_deps/qhull-subbuild/qhull-populate-prefix/src/qhull-populate-stamp/qhull-populate-update_disconnected.rule"
+		}
+	],
+	"target" : 
+	{
+		"labels" : 
+		[
+			"qhull-populate"
+		],
+		"name" : "qhull-populate"
+	}
+}

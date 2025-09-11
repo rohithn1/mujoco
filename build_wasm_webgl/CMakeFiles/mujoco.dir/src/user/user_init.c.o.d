@@ -1,0 +1,31 @@
+CMakeFiles/mujoco.dir/src/user/user_init.c.o: \
+  /home/rohith/c/mujoco/src/user/user_init.c \
+  /mnt/c/Users/Rohith/emsdk/upstream/emscripten/cache/sysroot/include/compat/string.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/emscripten/cache/sysroot/include/string.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/emscripten/cache/sysroot/include/features.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/emscripten/cache/sysroot/include/bits/alltypes.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/emscripten/cache/sysroot/include/strings.h \
+  /home/rohith/c/mujoco/include/mujoco/mjmodel.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/lib/clang/22/include/stddef.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/emscripten/cache/sysroot/include/stddef.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/lib/clang/22/include/__stddef_header_macro.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/lib/clang/22/include/__stddef_ptrdiff_t.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/lib/clang/22/include/__stddef_size_t.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/lib/clang/22/include/__stddef_wchar_t.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/lib/clang/22/include/__stddef_null.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/lib/clang/22/include/__stddef_max_align_t.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/lib/clang/22/include/__stddef_offsetof.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/lib/clang/22/include/stdint.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/emscripten/cache/sysroot/include/stdint.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/emscripten/cache/sysroot/include/bits/stdint.h \
+  /home/rohith/c/mujoco/include/mujoco/mjtnum.h \
+  /home/rohith/c/mujoco/include/mujoco/mjvisualize.h \
+  /home/rohith/c/mujoco/include/mujoco/mjdata.h \
+  /home/rohith/c/mujoco/include/mujoco/mjthread.h \
+  /home/rohith/c/mujoco/include/mujoco/mjspec.h \
+  /home/rohith/c/mujoco/src/engine/engine_io.h \
+  /home/rohith/c/mujoco/include/mujoco/mjexport.h \
+  /home/rohith/c/mujoco/include/mujoco/mjxmacro.h \
+  /home/rohith/c/mujoco/src/user/user_api.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/emscripten/cache/sysroot/include/compat/math.h \
+  /mnt/c/Users/Rohith/emsdk/upstream/emscripten/cache/sysroot/include/math.h

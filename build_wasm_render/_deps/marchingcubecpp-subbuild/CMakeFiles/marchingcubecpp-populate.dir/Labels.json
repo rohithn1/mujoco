@@ -1,0 +1,46 @@
+{
+	"sources" : 
+	[
+		{
+			"file" : "/mnt/c/Users/Rohith/mujoco/build_wasm_render/_deps/marchingcubecpp-subbuild/CMakeFiles/marchingcubecpp-populate"
+		},
+		{
+			"file" : "/mnt/c/Users/Rohith/mujoco/build_wasm_render/_deps/marchingcubecpp-subbuild/CMakeFiles/marchingcubecpp-populate.rule"
+		},
+		{
+			"file" : "/mnt/c/Users/Rohith/mujoco/build_wasm_render/_deps/marchingcubecpp-subbuild/CMakeFiles/marchingcubecpp-populate-complete.rule"
+		},
+		{
+			"file" : "/mnt/c/Users/Rohith/mujoco/build_wasm_render/_deps/marchingcubecpp-subbuild/marchingcubecpp-populate-prefix/src/marchingcubecpp-populate-stamp/marchingcubecpp-populate-build.rule"
+		},
+		{
+			"file" : "/mnt/c/Users/Rohith/mujoco/build_wasm_render/_deps/marchingcubecpp-subbuild/marchingcubecpp-populate-prefix/src/marchingcubecpp-populate-stamp/marchingcubecpp-populate-configure.rule"
+		},
+		{
+			"file" : "/mnt/c/Users/Rohith/mujoco/build_wasm_render/_deps/marchingcubecpp-subbuild/marchingcubecpp-populate-prefix/src/marchingcubecpp-populate-stamp/marchingcubecpp-populate-download.rule"
+		},
+		{
+			"file" : "/mnt/c/Users/Rohith/mujoco/build_wasm_render/_deps/marchingcubecpp-subbuild/marchingcubecpp-populate-prefix/src/marchingcubecpp-populate-stamp/marchingcubecpp-populate-install.rule"
+		},
+		{
+			"file" : "/mnt/c/Users/Rohith/mujoco/build_wasm_render/_deps/marchingcubecpp-subbuild/marchingcubecpp-populate-prefix/src/marchingcubecpp-populate-stamp/marchingcubecpp-populate-mkdir.rule"
+		},
+		{
+			"file" : "/mnt/c/Users/Rohith/mujoco/build_wasm_render/_deps/marchingcubecpp-subbuild/marchingcubecpp-populate-prefix/src/marchingcubecpp-populate-stamp/marchingcubecpp-populate-patch.rule"
+		},
+		{
+			"file" : "/mnt/c/Users/Rohith/mujoco/build_wasm_render/_deps/marchingcubecpp-subbuild/marchingcubecpp-populate-prefix/src/marchingcubecpp-populate-stamp/marchingcubecpp-populate-test.rule"
+		},
+		{
+			"file" : "/mnt/c/Users/Rohith/mujoco/build_wasm_render/_deps/marchingcubecpp-subbuild/marchingcubecpp-populate-prefix/src/marchingcubecpp-populate-stamp/marchingcubecpp-populate-update.rule"
+		}
+	],
+	"target" : 
+	{
+		"labels" : 
+		[
+			"marchingcubecpp-populate"
+		],
+		"name" : "marchingcubecpp-populate"
+	}
+}

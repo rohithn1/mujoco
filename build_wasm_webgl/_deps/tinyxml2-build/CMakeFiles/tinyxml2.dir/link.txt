@@ -1,0 +1,2 @@
+"/home/rohith/c/emsdk/upstream/emscripten/emar" cr ../../lib/libtinyxml2.a CMakeFiles/tinyxml2.dir/tinyxml2.cpp.o
+"/home/rohith/c/emsdk/upstream/emscripten/emranlib" ../../lib/libtinyxml2.a

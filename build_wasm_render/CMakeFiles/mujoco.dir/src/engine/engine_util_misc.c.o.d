@@ -1,0 +1,36 @@
+CMakeFiles/mujoco.dir/src/engine/engine_util_misc.c.o: \
+  /home/rohith/c/mujoco/src/engine/engine_util_misc.c \
+  /home/rohith/c/mujoco/src/engine/engine_util_misc.h \
+  /home/rohith/c/mujoco/include/mujoco/mjexport.h \
+  /home/rohith/c/mujoco/include/mujoco/mjmodel.h \
+  /usr/lib/llvm-15/lib/clang/15.0.7/include/stddef.h \
+  /usr/lib/llvm-15/lib/clang/15.0.7/include/__stddef_max_align_t.h \
+  /usr/lib/llvm-15/lib/clang/15.0.7/include/stdint.h \
+  /usr/share/emscripten/cache/sysroot/include/stdint.h \
+  /usr/share/emscripten/cache/sysroot/include/bits/alltypes.h \
+  /usr/share/emscripten/cache/sysroot/include/bits/stdint.h \
+  /home/rohith/c/mujoco/include/mujoco/mjtnum.h \
+  /usr/share/emscripten/cache/sysroot/include/compat/ctype.h \
+  /usr/share/emscripten/cache/sysroot/include/ctype.h \
+  /usr/share/emscripten/cache/sysroot/include/features.h \
+  /usr/share/emscripten/cache/sysroot/include/stdio.h \
+  /usr/share/emscripten/cache/sysroot/include/wasi/api.h \
+  /usr/share/emscripten/cache/sysroot/include/compat/stdlib.h \
+  /usr/share/emscripten/cache/sysroot/include/stdlib.h \
+  /usr/share/emscripten/cache/sysroot/include/alloca.h \
+  /usr/share/emscripten/cache/sysroot/include/compat/string.h \
+  /usr/share/emscripten/cache/sysroot/include/string.h \
+  /usr/share/emscripten/cache/sysroot/include/strings.h \
+  /home/rohith/c/mujoco/include/mujoco/mjdata.h \
+  /home/rohith/c/mujoco/include/mujoco/mjthread.h \
+  /home/rohith/c/mujoco/include/mujoco/mjmacro.h \
+  /home/rohith/c/mujoco/src/engine/engine_array_safety.h \
+  /home/rohith/c/mujoco/src/engine/engine_macro.h \
+  /home/rohith/c/mujoco/src/engine/engine_callback.h \
+  /home/rohith/c/mujoco/src/engine/engine_util_blas.h \
+  /usr/share/emscripten/cache/sysroot/include/compat/math.h \
+  /usr/share/emscripten/cache/sysroot/include/math.h \
+  /home/rohith/c/mujoco/src/engine/engine_util_errmem.h \
+  /usr/share/emscripten/cache/sysroot/include/compat/stdarg.h \
+  /usr/lib/llvm-15/lib/clang/15.0.7/include/stdarg.h \
+  /home/rohith/c/mujoco/src/engine/engine_util_spatial.h

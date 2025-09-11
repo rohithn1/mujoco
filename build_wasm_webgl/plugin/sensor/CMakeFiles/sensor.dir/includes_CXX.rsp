@@ -1,0 +1,1 @@
+-I"/home/rohith/c/mujoco/build_wasm_webgl/_deps/marchingcubecpp-src" -I"/home/rohith/c/mujoco/build_wasm_webgl/_deps/trianglemeshdistance-src" -I/home/rohith/c/mujoco/plugin/sensor/../.. -I/home/rohith/c/mujoco/plugin/sensor/../../src -I/home/rohith/c/mujoco/include
